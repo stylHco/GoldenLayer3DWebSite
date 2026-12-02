@@ -1,0 +1,9 @@
+# Used by `wrangler pages dev` locally and as a reference for the Cloudflare dashboard.
+name = "goldenlayer"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+# Create once:  npx wrangler kv namespace create PRICES   → paste the id below
+[[kv_namespaces]]
+binding = "PRICES"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

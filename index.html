@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>GoldenLayer · 3D printed keychains, lithophanes & bookmarks</title>
+  <meta name="description" content="GoldenLayer is a 3D printing studio in Cyprus. Custom keychains, lithophanes and bookmarks — designed in layers, made to last." />
+  <meta property="og:title" content="GoldenLayer · Designed in layers. Made to last." />
+  <meta property="og:image" content="/brand/og-image.png" />
+  <meta name="theme-color" content="#0b0b0c" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap&subset=greek,cyrillic" rel="stylesheet" />
+  <script>
+    // set theme before paint (no flash)
+    try {
+      const t = localStorage.getItem('gl-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+  <!-- ═════════ LOADER : a little printer prints the logo ═════════ -->
+  <div class="loader" id="loader" aria-live="polite">
+    <div class="printer2d" aria-hidden="true">
+      <div class="p2-frame">
+        <div class="p2-top"></div>
+        <div class="p2-gantry" id="p2Gantry"><div class="p2-head" id="p2Head"><span class="p2-nozzle"></span><span class="p2-glow"></span></div></div>
+        <div class="p2-print"><img src="/brand/logo-mark-small.png" alt="" id="p2Logo" /><div class="p2-lines"></div></div>
+        <div class="p2-bed"></div>
+      </div>
+      <div class="p2-spool"><span></span></div>
+    </div>
+    <div class="loader-meta">
+      <span class="mono" data-i18n="loader.printing">Printing your visit</span>
+      <b class="loader-count" id="loaderCount">0</b><span class="mono">%</span>
+    </div>
+    <div class="loader-layer mono" id="loaderLayer">Layer 0 / 240</div>
+  </div>
+
+  <!-- ═════════ HEADER ═════════ -->
+  <header class="site-header" id="header">
+    <a class="brand" href="#top" aria-label="GoldenLayer home">
+      <img src="/brand/logo-mark-small.png" alt="" width="40" height="40" id="headerLogo" />
+      <span class="brand-name">Golden<b>Layer</b></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#keychains" data-i18n="nav.keychains">Keychains</a>
+      <a href="#lithophanes" data-i18n="nav.lithophanes">Lithophanes</a>
+      <a href="#bookmarks" data-i18n="nav.bookmarks">Bookmarks</a>
+      <a href="#prices" data-i18n="nav.prices">Prices</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <div class="header-tools">
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="en" class="on">EN</button><button data-lang="el">ΕΛ</button><button data-lang="ru">RU</button>
+      </div>
+      <button class="icon-btn" id="soundBtn" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24" class="snd-on"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+        <svg viewBox="0 0 24 24" class="snd-off"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6" fill="none"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle light / dark theme">
+        <svg viewBox="0 0 24 24" class="ic-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" fill="none"/></svg>
+        <svg viewBox="0 0 24 24" class="ic-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button class="cart-btn" id="cartBtn" aria-label="Open cart">
+        <svg viewBox="0 0 24 24"><path d="M5 7h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1" fill="none"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- The ONE shared WebGL stage (fixed behind the scrolling text) -->
+  <canvas id="stage" aria-label="Interactive 3D product view"></canvas>
+  <div class="callouts" id="callouts" aria-hidden="true"></div>
+
+  <!-- Lithophane controls (visible while the lithophane chapter is on screen) -->
+  <div class="litho-dock" id="lithoDock" aria-label="Lithophane controls">
+    <div class="seg" role="tablist">
+      <button class="on" data-litho="box" data-i18n="litho.tabBox">Wall Box</button>
+      <button data-litho="frame" data-i18n="litho.tabFrame">Frame</button>
+    </div>
+    <button class="dock-btn light-toggle" id="lightBtn" aria-pressed="false">
+      <span class="bulb"></span><span data-i18n="litho.light">Light</span>
+    </button>
+    <button class="dock-btn" id="swingBtn"><span class="swing-ic">↺</span><span data-i18n="litho.swing">Swing it</span></button>
+    <label class="dock-btn upload"><input type="file" accept="image/*" id="photoInput" hidden /><span>＋</span><span data-i18n="litho.upload">Your photo</span></label>
+    <span class="dock-hint mono" data-i18n="litho.drag">Drag to rotate</span>
+  </div>
+
+  <main id="top">
+    <!-- ═════════ HERO ═════════ -->
+    <section class="hero" data-chapter="hero">
+      <div class="hero-copy">
+        <span class="eyebrow" data-i18n="hero.eyebrow">3D printing studio · Cyprus</span>
+        <h1 class="display hero-title"><span class="decode" data-i18n="hero.title1">Objects from</span><br /><em class="decode" data-i18n="hero.title2">another layer.</em></h1>
+        <p class="lead" data-i18n="hero.lead">Keychains, lithophanes and bookmarks — designed by us, printed layer by layer, and made just for you.</p>
+        <div class="actions">
+          <a class="btn gold magnetic" href="#keychains"><span data-i18n="hero.cta">See how they're made</span><i>↓</i></a>
+          <a class="btn ghost magnetic" href="#prices" data-i18n="hero.cta2">Price list</a>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div><b class="count" data-to="0.12">0</b><span class="mono">mm</span><small data-i18n="hero.stat1">finest layer</small></div>
+        <div><b class="count" data-to="100">0</b><span class="mono">%</span><small data-i18n="hero.stat2">made to order</small></div>
+        <div><b class="count" data-to="3">0</b><small data-i18n="hero.stat3">languages, one studio</small></div>
+      </div>
+      <div class="scroll-cue"><span></span><i class="mono" data-i18n="hero.scroll">Scroll — the products take themselves apart</i></div>
+    </section>
+
+    <div class="marquee" aria-hidden="true"><div class="marquee-track">
+      <span>Keychains</span><i>✦</i><span>Custom names</span><i>✦</i><span>Lithophanes</span><i>✦</i><span>Bookmarks</span><i>✦</i><span>Made in Cyprus</span><i>✦</i>
+      <span>Keychains</span><i>✦</i><span>Custom names</span><i>✦</i><span>Lithophanes</span><i>✦</i><span>Bookmarks</span><i>✦</i><span>Made in Cyprus</span><i>✦</i>
+    </div></div>
+
+    <!-- ═════════ KEYCHAINS ═════════ -->
+    <section class="chapter" id="keychains" data-chapter="keychain">
+      <div class="steps">
+        <article class="step">
+          <span class="eyebrow">01 · <span data-i18n="nav.keychains">Keychains</span></span>
+          <h2 class="display" data-i18n="kc.s1.title">A tiny monument for your pocket.</h2>
+          <p data-i18n="kc.s1.text">It looks simple. It's actually five parts, printed in two colours, in a single run. Keep scrolling and watch it come apart.</p>
+        </article>
+        <article class="step">
+          <span class="eyebrow mono">Part 1</span>
+          <h3 class="display" data-i18n="kc.s2.title">The base plate.</h3>
+          <p data-i18n="kc.s2.text">A rounded, 3 mm plate with solid walls, so it survives keys, coins and everyday life. The hole is reinforced with extra perimeters.</p>
+        </article>
+        <article class="step">
+          <span class="eyebrow mono">Part 2 + 3</span>
+          <h3 class="display" data-i18n="kc.s3.title">Colour inlay & raised letters.</h3>
+          <p data-i18n="kc.s3.text">Halfway up, the printer pauses and swaps the filament. That's how one object ends up with crisp, two-tone lettering — no paint, no glue.</p>
+        </article>
+        <article class="step">
+          <span class="eyebrow mono">Part 4 + 5</span>
+          <h3 class="display" data-i18n="kc.s4.title">Ring, split ring — click.</h3>
+          <p data-i18n="kc.s4.text">A metal ring and split ring finish it. Everything snaps back together, ready for your keys.</p>
+          <div class="step-actions">
+            <button class="btn gold add-btn" data-add="keychain" data-variant="dual"><span data-i18n="cart.add">Add to cart</span> · <b class="price-of" data-product="keychain" data-variant="dual">€6</b></button>
+            <a class="text-link ig-link" target="_blank" rel="noopener" data-i18n="contact.orderIg">Order on Instagram →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════ CUSTOM KEYCHAIN ═════════ -->
+    <section class="chapter" id="custom-keychains" data-chapter="custom">
+      <div class="steps">
+        <article class="step">
+          <span class="eyebrow">02 · <span data-i18n="ck.eyebrow">Custom keychains</span></span>
+          <h2 class="display" data-i18n="ck.s1.title">Type a name. Watch it become a thing.</h2>
+          <p data-i18n="ck.s1.text">This is a live preview — every letter you type is extruded in 3D, exactly the way the printer builds it.</p>
+        </article>
+        <article class="step step-tall">
+          <div class="editor glass">
+            <label class="field"><span class="mono" data-i18n="ck.name">Name on the keychain</span>
+              <input id="ckName" maxlength="10" value="ANNA" autocomplete="off" spellcheck="false" />
+            </label>
+            <div class="field"><span class="mono" data-i18n="ck.base">Base colour</span><div class="swatches" id="ckBase"></div></div>
+            <div class="field"><span class="mono" data-i18n="ck.letters">Letter colour</span><div class="swatches" id="ckLetters"></div></div>
+            <div class="editor-foot">
+              <button class="btn gold add-btn" data-add="custom-keychain" data-variant="name" data-custom-from="ckName"><span data-i18n="cart.add">Add to cart</span> · <b class="price-of" data-product="custom-keychain" data-variant="name">€8</b></button>
+            </div>
+          </div>
+        </article>
+        <article class="step">
+          <h3 class="display" data-i18n="ck.s3.title">Greek, Russian, English — all welcome.</h3>
+          <p data-i18n="ck.s3.text">Try ΕΛΕΝΗ or МАША. Up to 10 letters. Pairs for couples, best friends and dog owners are available too.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════ LITHOPHANES ═════════ -->
+    <section class="chapter chapter-litho" id="lithophanes" data-chapter="litho">
+      <div class="steps">
+        <article class="step">
+          <span class="eyebrow">03 · <span data-i18n="nav.lithophanes">Lithophanes</span></span>
+          <h2 class="display" data-i18n="li.s1.title">A photo, hidden inside plastic.</h2>
+          <p data-i18n="li.s1.text">With the light off, a lithophane is just a white relief. Thick parts block light, thin parts let it through — and your photo appears.</p>
+        </article>
+        <article class="step">
+          <h3 class="display" data-i18n="li.s2.title">Feel the relief.</h3>
+          <p data-i18n="li.s2.text">Up to 3 mm thick where it's dark, 0.8 mm where it's bright. Drag the panel to look at it from the side.</p>
+        </article>
+        <article class="step">
+          <h3 class="display" data-i18n="li.s3.title">Now — lights on.</h3>
+          <p data-i18n="li.s3.text">A warm LED behind the panel and the grey plastic turns into a glowing photograph. Use the switch below any time.</p>
+        </article>
+        <article class="step">
+          <span class="eyebrow mono" data-i18n="li.s4.eyebrow">Design A · Wall Box</span>
+          <h3 class="display" data-i18n="li.s4.title">Hang it. Give it a swing.</h3>
+          <p data-i18n="li.s4.text">A deep box with its own LED and a keyhole hanger. Front frame, lithophane, light, back cover — four layers, one fixed size.</p>
+          <div class="step-actions">
+            <button class="btn gold add-btn" data-add="litho-box" data-variant="standard"><span data-i18n="cart.add">Add to cart</span> · <b class="price-of" data-product="litho-box" data-variant="standard">€35</b></button>
+          </div>
+        </article>
+        <article class="step">
+          <span class="eyebrow mono" data-i18n="li.s5.eyebrow">Design B · Frame</span>
+          <h3 class="display" data-i18n="li.s5.title">Or simply frame it.</h3>
+          <p data-i18n="li.s5.text">A slim frame with a fold-out stand. Put it on a windowsill and let the sun do the lighting (in the morning — see the note about the sun below 😉).</p>
+          <div class="step-actions">
+            <button class="btn gold add-btn" data-add="litho-frame" data-variant="standard"><span data-i18n="cart.add">Add to cart</span> · <b class="price-of" data-product="litho-frame" data-variant="standard">€22</b></button>
+          </div>
+        </article>
+        <article class="step">
+          <h3 class="display" data-i18n="li.s6.title">Try it with your own photo.</h3>
+          <p data-i18n="li.s6.text">Tap “Your photo” — it's converted right here in your browser and never uploaded. When you order, send us the photo on Instagram or by e-mail.</p>
+          <a class="text-link ig-link" target="_blank" rel="noopener" data-i18n="contact.orderIg">Order on Instagram →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════ BOOKMARKS ═════════ -->
+    <section class="chapter" id="bookmarks" data-chapter="bookmark">
+      <div class="steps">
+        <article class="step">
+          <span class="eyebrow">04 · <span data-i18n="nav.bookmarks">Bookmarks</span></span>
+          <h2 class="display" data-i18n="bm.s1.title">For the books you never finish in one night.</h2>
+          <p data-i18n="bm.s1.text">Thin enough to close the book, strong enough to last for years.</p>
+        </article>
+        <article class="step">
+          <h3 class="display" data-i18n="bm.s2.title">Layer after layer of colour.</h3>
+          <p data-i18n="bm.s2.text">Every wave is a different filament, stacked a fraction of a millimetre apart. That's the “layer” in GoldenLayer.</p>
+        </article>
+        <article class="step">
+          <h3 class="display" data-i18n="bm.s3.title">Your name, and a tassel.</h3>
+          <p data-i18n="bm.s3.text">Raised lettering along the spine and an optional tassel, threaded through a reinforced hole.</p>
+          <label class="field inline glass"><span class="mono" data-i18n="bm.name">Name on the bookmark</span><input id="bmName" maxlength="12" value="READ ON" autocomplete="off" spellcheck="false" /></label>
+        </article>
+        <article class="step">
+          <h3 class="display" data-i18n="bm.s4.title">…and back into the story.</h3>
+          <div class="step-actions">
+            <button class="btn gold add-btn" data-add="bookmark" data-variant="tassel" data-custom-from="bmName"><span data-i18n="cart.add">Add to cart</span> · <b class="price-of" data-product="bookmark" data-variant="tassel">€8</b></button>
+            <a class="text-link ig-link" target="_blank" rel="noopener" data-i18n="contact.orderIg">Order on Instagram →</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════ PRINT STUDIO ═════════ -->
+    <section class="chapter" id="studio" data-chapter="printer">
+      <div class="steps">
+        <article class="step">
+          <span class="eyebrow">05 · <span data-i18n="ps.eyebrow">The studio</span></span>
+          <h2 class="display" data-i18n="ps.s1.title">Nothing is in stock. Everything is made for you.</h2>
+          <p data-i18n="ps.s1.text">Your order starts as a file and leaves the printer a few hours later — 0.12 mm at a time.</p>
+        </article>
+        <article class="step"><h3 class="display" data-i18n="ps.s2.title">Layer 1… layer 240…</h3><p data-i18n="ps.s2.text">The nozzle draws every layer at 220 °C, and the plate holds it perfectly still.</p></article>
+        <article class="step"><h3 class="display" data-i18n="ps.s3.title">Pop. Fresh off the plate.</h3><p data-i18n="ps.s3.text">Each piece is cleaned and checked by hand before it is packed.</p></article>
+      </div>
+    </section>
+
+    <!-- ═════════ PRICES ═════════ -->
+    <section class="prices" id="prices">
+      <div class="section-head">
+        <span class="eyebrow" data-i18n="pr.eyebrow">Price list</span>
+        <h2 class="display" data-i18n="pr.title">Honest prices, per piece.</h2>
+        <p data-i18n="pr.text">All prices include the design work. Delivery within Cyprus is arranged when we confirm your order.</p>
+      </div>
+      <div class="price-grid" id="priceGrid"></div>
+    </section>
+
+    <!-- ═════════ SUN NOTICE ═════════ -->
+    <section class="sun" id="sun-notice">
+      <div class="sun-scene" aria-hidden="true">
+        <div class="sun-sky"></div>
+        <div class="sun-ball"><span></span></div>
+        <div class="sun-rays"></div>
+        <div class="thermo"><div class="thermo-fill"></div><b class="mono" id="thermoVal">22°</b></div>
+        <svg class="dash" viewBox="0 0 600 260" preserveAspectRatio="none">
+          <path d="M0 120 Q300 60 600 120 L600 260 L0 260 Z" class="dash-top" />
+          <path d="M0 150 Q300 95 600 150" class="dash-line" />
+        </svg>
+        <div class="melty" id="melty">
+          <div class="melty-ring"></div>
+          <div class="melty-tag"><span>GL</span></div>
+          <div class="drip d1"></div><div class="drip d2"></div><div class="drip d3"></div>
+          <div class="melty-face"><i></i><i></i><b></b></div>
+        </div>
+      </div>
+      <div class="sun-copy">
+        <span class="eyebrow" data-i18n="sun.eyebrow">A small, friendly warning</span>
+        <h2 class="display" data-i18n="sun.title">Our pieces love the spotlight. Just not the sunlight.</h2>
+        <p data-i18n="sun.text">Everything here is printed in PLA, a plant-based plastic. It's strong and lovely — but it starts to soften at around 55 °C. A sunny windowsill, a car dashboard in July or a sauna can bend or melt it.</p>
+        <p class="sun-fine" data-i18n="sun.fine">So please keep your pieces out of direct sunlight and hot cars. Because heat and sun damage happen after delivery and outside our control, GoldenLayer can't take responsibility for them. Treat it like chocolate — keep it cool, enjoy it forever.</p>
+      </div>
+    </section>
+
+    <!-- ═════════ CONTACT ═════════ -->
+    <section class="contact" id="contact">
+      <div class="section-head">
+        <span class="eyebrow" data-i18n="contact.eyebrow">Contact us</span>
+        <h2 class="display" data-i18n="contact.title">Have an idea? Let's print it.</h2>
+        <p data-i18n="contact.text">The easiest way to order is a message on Instagram. Prefer e-mail? That works too. We usually reply the same day.</p>
+      </div>
+      <div class="contact-cards">
+        <a class="contact-card ig ig-link magnetic" target="_blank" rel="noopener">
+          <span class="cc-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none"/><circle cx="12" cy="12" r="4" fill="none"/><circle cx="17.3" cy="6.7" r="1.1"/></svg></span>
+          <span class="cc-label mono" data-i18n="contact.igLabel">Order on Instagram</span>
+          <b class="cc-value ig-handle">Instagram</b>
+          <i class="cc-arrow">↗</i>
+        </a>
+        <a class="contact-card mail mail-link magnetic">
+          <span class="cc-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none"/><path d="M3.5 6l8.5 7 8.5-7" fill="none"/></svg></span>
+          <span class="cc-label mono" data-i18n="contact.mailLabel">Write us an e-mail</span>
+          <b class="cc-value mail-addr">e-mail</b>
+          <i class="cc-arrow">↗</i>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand"><img src="/brand/logo-mark-small.png" alt="" width="56" height="56" /><div><b>GoldenLayer</b><p class="mono">Designed in layers. Made to last.</p></div></div>
+    <div class="footer-cols">
+      <div><h4 data-i18n="footer.contact">Contact</h4><a class="ig-link ig-handle" target="_blank" rel="noopener">Instagram</a><a class="mail-link mail-addr">e-mail</a></div>
+      <div><h4 data-i18n="footer.explore">Explore</h4><a href="#keychains" data-i18n="nav.keychains">Keychains</a><a href="#lithophanes" data-i18n="nav.lithophanes">Lithophanes</a><a href="#bookmarks" data-i18n="nav.bookmarks">Bookmarks</a><a href="#prices" data-i18n="nav.prices">Prices</a></div>
+      <div class="footer-terms"><h4 data-i18n="footer.terms">Good to know</h4><p data-i18n="footer.termsText">All products are 3D printed in PLA and may show small layer lines that make each piece unique. PLA softens in heat: keep away from direct sun and hot cars — we can't take responsibility for heat or sun damage. Handle with care.</p></div>
+    </div>
+    <p class="footer-copy mono">© <span id="year"></span> GoldenLayer · Cyprus</p>
+  </footer>
+
+  <!-- ═════════ CART DRAWER ═════════ -->
+  <div class="cart-scrim" id="cartScrim"></div>
+  <aside class="cart" id="cart" aria-label="Cart" aria-hidden="true">
+    <div class="cart-head">
+      <div><span class="eyebrow" data-i18n="cart.eyebrow">Your order</span><h3 class="display" data-i18n="cart.title">Cart</h3></div>
+      <button class="icon-btn" id="cartClose" aria-label="Close cart">✕</button>
+    </div>
+    <div class="cart-body" id="cartBody"></div>
+    <div class="cart-foot" id="cartFoot">
+      <div class="cart-total"><span data-i18n="cart.total">Estimated total</span><b id="cartTotal">€0.00</b></div>
+      <label class="check"><input type="checkbox" id="cartTerms" /><span data-i18n="cart.terms">I understand my items are 3D printed in PLA, should be kept away from direct sun and heat, and that GoldenLayer isn't responsible for heat or sun damage.</span></label>
+      <button class="btn ig-btn" id="orderIg" disabled>
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none"/><circle cx="12" cy="12" r="4" fill="none"/><circle cx="17.3" cy="6.7" r="1.1"/></svg>
+        <span data-i18n="cart.orderIg">Order through Instagram</span>
+      </button>
+      <button class="btn ghost" id="orderMail" disabled><span data-i18n="cart.orderMail">Order by e-mail</span></button>
+      <button class="btn ghost wa" id="orderWa" disabled hidden><span data-i18n="cart.orderWa">Order through WhatsApp</span></button>
+      <p class="cart-note" data-i18n="cart.note">We copy your order as a message and open Instagram — just paste it into a DM. We then confirm delivery, payment and production time.</p>
+      <div class="cart-status" id="cartStatus" role="status"></div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

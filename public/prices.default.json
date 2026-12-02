@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "currency": "€",
+  "settings": {
+    "instagram": "YOUR_INSTAGRAM_HERE",
+    "email": "stylhjc2@gmail.com",
+    "whatsapp": ""
+  },
+  "products": [
+    {
+      "id": "keychain",
+      "icon": "keychain",
+      "custom": "none",
+      "name": { "en": "Classic Keychain", "el": "Κλασικό Μπρελόκ", "ru": "Классический брелок" },
+      "desc": { "en": "Ready-made designs from the studio collection.", "el": "Έτοιμα σχέδια από τη συλλογή του στούντιο.", "ru": "Готовые дизайны из коллекции студии." },
+      "variants": [
+        { "id": "single", "label": { "en": "Single colour", "el": "Ένα χρώμα", "ru": "Один цвет" }, "price": 5, "visible": true },
+        { "id": "dual", "label": { "en": "Two colours", "el": "Δύο χρώματα", "ru": "Два цвета" }, "price": 6, "visible": true }
+      ]
+    },
+    {
+      "id": "custom-keychain",
+      "icon": "keychain",
+      "custom": "text",
+      "name": { "en": "Custom Name Keychain", "el": "Μπρελόκ με Όνομα", "ru": "Брелок с именем" },
+      "desc": { "en": "Your name or word, raised letters, your colours.", "el": "Το όνομά σας με ανάγλυφα γράμματα, στα χρώματά σας.", "ru": "Ваше имя объёмными буквами, ваши цвета." },
+      "variants": [
+        { "id": "name", "label": { "en": "Name · up to 10 letters", "el": "Όνομα · έως 10 γράμματα", "ru": "Имя · до 10 букв" }, "price": 8, "visible": true },
+        { "id": "pair", "label": { "en": "Matching pair", "el": "Ζευγάρι", "ru": "Парные" }, "price": 14, "visible": true }
+      ]
+    },
+    {
+      "id": "litho-box",
+      "icon": "box",
+      "custom": "photo",
+      "name": { "en": "Lithophane Wall Box", "el": "Λιθοφάνεια Κουτί Τοίχου", "ru": "Литофания — настенный бокс" },
+      "desc": { "en": "Hangs on the wall, glows with a built-in LED.", "el": "Κρεμιέται στον τοίχο και φωτίζεται με ενσωματωμένο LED.", "ru": "Вешается на стену, светится встроенным LED." },
+      "variants": [
+        { "id": "standard", "label": { "en": "Standard size · with LED", "el": "Κανονικό μέγεθος · με LED", "ru": "Стандартный размер · с LED" }, "price": 35, "visible": true }
+      ]
+    },
+    {
+      "id": "litho-frame",
+      "icon": "frame",
+      "custom": "photo",
+      "name": { "en": "Lithophane Frame", "el": "Λιθοφάνεια Κορνίζα", "ru": "Литофания в рамке" },
+      "desc": { "en": "A standing frame — place it by a window or a lamp.", "el": "Κορνίζα που στέκεται — δίπλα σε παράθυρο ή λάμπα.", "ru": "Рамка на подставке — у окна или лампы." },
+      "variants": [
+        { "id": "standard", "label": { "en": "Standard size", "el": "Κανονικό μέγεθος", "ru": "Стандартный размер" }, "price": 22, "visible": true }
+      ]
+    },
+    {
+      "id": "bookmark",
+      "icon": "bookmark",
+      "custom": "text",
+      "name": { "en": "Custom Bookmark", "el": "Σελιδοδείκτης με Όνομα", "ru": "Именная закладка" },
+      "desc": { "en": "Layered colours, your name, optional tassel.", "el": "Πολύχρωμες στρώσεις, το όνομά σας, προαιρετική φούντα.", "ru": "Слои цвета, ваше имя, кисточка по желанию." },
+      "variants": [
+        { "id": "plain", "label": { "en": "Name bookmark", "el": "Σελιδοδείκτης με όνομα", "ru": "Закладка с именем" }, "price": 6, "visible": true },
+        { "id": "tassel", "label": { "en": "With tassel", "el": "Με φούντα", "ru": "С кисточкой" }, "price": 8, "visible": true }
+      ]
+    }
+  ]
+}

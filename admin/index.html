@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>GoldenLayer · Price admin</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('gl-theme') || 'dark'; } catch (e) {}</script>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/admin.css" />
+</head>
+<body class="admin">
+  <section class="login" id="login">
+    <form class="login-card glass" id="loginForm">
+      <img src="/brand/logo-mark-small.png" alt="" width="72" height="72" />
+      <span class="eyebrow">GoldenLayer · Admin</span>
+      <h1 class="display">Price list</h1>
+      <input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" required />
+      <button class="btn gold" type="submit">Log in</button>
+      <p class="err" id="loginErr"></p>
+    </form>
+  </section>
+
+  <section class="editor-wrap" id="editor" hidden>
+    <header class="admin-head">
+      <a class="brand" href="/"><img src="/brand/logo-mark-small.png" alt="" width="40" height="40" /><span class="brand-name">Golden<b>Layer</b> <small class="mono">admin</small></span></a>
+      <div class="admin-actions">
+        <span class="mono saved" id="savedAt"></span>
+        <button class="btn ghost" id="resetBtn" title="Load the bundled default prices into the editor (not saved until you press Save)">Defaults</button>
+        <button class="btn ghost" id="logoutBtn">Log out</button>
+        <button class="btn gold" id="saveBtn">Save changes</button>
+      </div>
+    </header>
+    <main class="admin-main">
+      <section class="card glass">
+        <h2 class="display">Settings</h2>
+        <div class="grid3">
+          <label>Instagram handle<input data-s="instagram" placeholder="goldenlayer.cy" /></label>
+          <label>Contact e-mail<input data-s="email" type="email" /></label>
+          <label>WhatsApp number (optional)<input data-s="whatsapp" placeholder="35799123456" /></label>
+          <label>Currency symbol<input data-s="currency" maxlength="4" /></label>
+        </div>
+      </section>
+      <div id="products"></div>
+      <button class="btn ghost add-product" id="addProduct">+ Add product</button>
+    </main>
+  </section>
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="/src/admin.ts"></script>
+</body>
+</html>
