@@ -5,7 +5,7 @@ import { applyI18n, setLang, onLang, t, type Lang } from './i18n';
 import { loadPrices } from './pricing';
 import { instagramUrl, instagramLabel } from './config';
 import { initCart, addToCart } from './ui/cart';
-import { initPriceGrid } from './ui/priceGrid';
+import { initShop } from './ui/shop';
 import { Sound } from './ui/sound';
 import { toast } from './ui/toast';
 
@@ -47,6 +47,18 @@ const minTime = new Promise(r => setTimeout(r, REDUCED ? 300 : 2200));
 let tasks = 0, doneTasks = 0;
 const track = <T>(p: Promise<T>) => { tasks++; return p.finally(() => { doneTasks++; loader.target = Math.min(.95, doneTasks / tasks); }); };
 gsap.to(loader, { target: .35, duration: 1.6, ease: 'power1.out' });
+
+// ───────────────── phone menu ─────────────────
+const menu = $('#menu'), menuBtn = $<HTMLButtonElement>('#menuBtn');
+const setMenu = (open: boolean) => {
+  menu.classList.toggle('open', open); menu.setAttribute('aria-hidden', String(!open));
+  menuBtn.setAttribute('aria-expanded', String(open)); document.documentElement.classList.toggle('menu-open', open);
+  if (open) lenis.stop(); else lenis.start();
+  $('#header').classList.remove('hide');
+};
+menuBtn.addEventListener('click', () => { setMenu(!menu.classList.contains('open')); Sound.click(); });
+$$('#menu a[href^="#"]').forEach(a => a.addEventListener('click', () => setMenu(false), { capture: true }));
+addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
 // ───────────────── header: theme, language, sound ─────────────────
 $$<HTMLButtonElement>('[data-lang]').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang as Lang); Sound.click(); ScrollTrigger.refresh(); }));
@@ -101,7 +113,7 @@ pricesP.then(list => {
   $$<HTMLAnchorElement>('.mail-link').forEach(a => { a.href = `mailto:${s.email}`; });
   $$('.mail-addr').forEach(el => { el.textContent = s.email; });
   initCart(list);
-  initPriceGrid(list);
+  initShop(list);
 });
 
 $$<HTMLButtonElement>('.add-btn').forEach(b => b.addEventListener('click', async () => {
@@ -125,26 +137,61 @@ $$('.step').forEach(step => {
 });
 
 // nav highlight
-['keychains', 'lithophanes', 'bookmarks', 'prices', 'contact'].forEach(id => {
+['keychains', 'lithophanes', 'coasters', 'bookmarks', 'fidget', 'custom-stl', 'shop', 'contact'].forEach(id => {
   ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%', onToggle: s => $(`.nav a[href="#${id}"]`)?.classList.toggle('active', s.isActive) });
 });
 
-// ───────────────── sun notice: scrubbed melt ─────────────────
+// ───────────────── care note: the sun rises, Spikey sweats and starts to melt… then the parasol opens and he cools down, happy ─────────────────
+const thermo = { v: 22 };
+const setT = () => { $('#thermoVal').textContent = Math.round(thermo.v) + '°'; };
+const HOT_GREEN = '#b9c23a', GREEN = '#5abd3c';
+gsap.set('.sp-drips path', { scaleY: 0, transformOrigin: '50% 0%' });
+gsap.set('.parasol .canopy', { scaleX: .06, scaleY: .5, transformOrigin: '50% 8%' });
+if (REDUCED) {
+  gsap.set('.parasol .canopy', { scaleX: 1, scaleY: 1 }); gsap.set(['.shade', '.sp-shades', '.sp-cool'], { opacity: 1, scale: 1 });
+} else {
+  gsap.timeline({ scrollTrigger: { trigger: '.sun-scene', start: 'top 90%', end: 'bottom 55%', scrub: 1 } })
+    // 1 · it gets hot
+    .fromTo('.sun-ball', { top: '78%' }, { top: '6%', duration: .45, ease: 'none' }, 0)
+    .fromTo('.sun-scene', { '--heat': 0 }, { '--heat': 1, duration: .45 }, 0)
+    .to('.sun-rays', { opacity: 1, duration: .3 }, .1)
+    .fromTo('.thermo-fill', { height: '14%' }, { height: '84%', duration: .45, ease: 'none' }, 0)
+    .fromTo(thermo, { v: 22 }, { v: 61, duration: .45, ease: 'none', onUpdate: setT }, 0)
+    .to('.sp-sweat path', { opacity: 1, stagger: .03, duration: .08 }, .14)
+    .to('.sp-sweat path', { y: 14, duration: .3, ease: 'none' }, .16)
+    .to('.sp-mouth-happy', { opacity: 0, duration: .05 }, .2).to('.sp-mouth-hot', { opacity: 1, duration: .05 }, .2)
+    .to('.sp-eyes ellipse', { scaleY: .45, transformOrigin: '50% 50%', duration: .08 }, .22)
+    .to('.spikey', { '--sp-green': HOT_GREEN, duration: .25 }, .2)
+    .to('.sp-body', { scaleY: .86, scaleX: 1.08, skewX: -5, transformOrigin: '50% 96%', duration: .2, ease: 'power1.in' }, .28)
+    .to('.sp-arm-l', { rotation: -18, transformOrigin: '100% 100%', duration: .2 }, .28)
+    .to('.sp-arm-r', { rotation: 16, transformOrigin: '0% 100%', duration: .2 }, .28)
+    .to('.sp-drips .dr1', { scaleY: 3.4, duration: .16 }, .3).to('.sp-drips .dr2', { scaleY: 5, duration: .16 }, .33).to('.sp-drips .dr3', { scaleY: 2.6, duration: .16 }, .36)
+    .to('.sp-hot', { opacity: 1, scale: 1, duration: .06, ease: 'back.out(2)' }, .32)
+    // 2 · the parasol opens
+    .to('.parasol .canopy', { scaleX: 1, scaleY: 1, duration: .12, ease: 'back.out(1.5)' }, .5)
+    .to('.shade', { opacity: 1, duration: .1 }, .55)
+    .to('.sun-rays', { opacity: .3, duration: .15 }, .55)
+    .to('.sp-hot', { opacity: 0, scale: .6, duration: .05 }, .55)
+    // 3 · cool and happy again
+    .to('.thermo-fill', { height: '15%', duration: .2 }, .6)
+    .to(thermo, { v: 23, duration: .2, onUpdate: setT }, .6)
+    .to('.sp-drips path', { scaleY: 0, duration: .12 }, .6)
+    .to('.sp-body', { scaleY: 1, scaleX: 1, skewX: 0, duration: .16, ease: 'back.out(2)' }, .62)
+    .to(['.sp-arm-l', '.sp-arm-r'], { rotation: 0, duration: .14, ease: 'back.out(2)' }, .62)
+    .to('.spikey', { '--sp-green': GREEN, duration: .15 }, .62)
+    .to('.sp-sweat path', { opacity: 0, duration: .06 }, .62)
+    .to('.sp-eyes ellipse', { scaleY: 1, duration: .06 }, .68)
+    .to('.sp-mouth-hot', { opacity: 0, duration: .04 }, .7).to('.sp-mouth-happy', { opacity: 1, duration: .04 }, .7)
+    .fromTo('.sp-shades', { y: -60, opacity: 0 }, { y: 0, opacity: 1, duration: .1, ease: 'back.out(2)' }, .74)
+    .to('.sp-cool', { opacity: 1, scale: 1, duration: .06, ease: 'back.out(2)' }, .78)
+    .fromTo('.sparkle', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, stagger: .04, duration: .08, ease: 'back.out(3)' }, .82);
+}
 if (!REDUCED) {
-  const thermo = { v: 22 };
-  gsap.timeline({ scrollTrigger: { trigger: '#sun-notice', start: 'top 75%', end: 'bottom 60%', scrub: 1 } })
-    .fromTo('.sun-ball', { top: '78%' }, { top: '8%', duration: 1, ease: 'none' }, 0)
-    .fromTo('.sun-scene', { '--heat': 0 }, { '--heat': 1, duration: 1 }, 0)
-    .to('.sun-rays', { opacity: 1, duration: .6 }, .3)
-    .fromTo('.thermo-fill', { height: '20%' }, { height: '92%', duration: 1, ease: 'none' }, 0)
-    .to(thermo, { v: 61, duration: 1, ease: 'none', onUpdate: () => { $('#thermoVal').textContent = `${Math.round(thermo.v)}°`; } }, 0)
-    .to('.melty', { scaleY: .72, scaleX: 1.18, skewX: -6, duration: .5, ease: 'power1.in' }, .55)
-    .to('.melty-tag', { borderRadius: '30px 30px 60px 60px / 30px 30px 80px 80px', duration: .5 }, .55)
-    .to('.melty-face', { opacity: 1, duration: .2 }, .6)
-    .to('.d1', { height: '55%', duration: .45 }, .6).to('.d2', { height: '85%', duration: .45 }, .65).to('.d3', { height: '40%', duration: .45 }, .7);
   gsap.from('.sun-copy > *', { y: 50, opacity: 0, stagger: .1, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.sun-copy', start: 'top 75%' } });
   gsap.from('.contact-card', { y: 80, opacity: 0, rotate: 3, stagger: .12, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.contact-cards', start: 'top 85%' } });
-  gsap.from('#prices .section-head > *', { y: 40, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#prices', start: 'top 75%' } });
+  gsap.from('#shop .section-head > *, #catTabs', { y: 40, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#shop', start: 'top 75%' } });
+  gsap.from('.viewer', { scale: .9, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.shop-body', start: 'top 85%' } });
+  gsap.from('.care-col li', { x: -20, opacity: 0, stagger: .06, duration: .7, ease: 'expo.out', scrollTrigger: { trigger: '.care', start: 'top 85%' } });
   gsap.from('#contact .section-head > *', { y: 40, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#contact', start: 'top 75%' } });
 }
 

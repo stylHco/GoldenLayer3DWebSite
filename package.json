@@ -9,7 +9,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "cf:dev": "npm run build && wrangler pages dev dist --kv PRICES --binding ADMIN_PASSWORD=admin --binding SESSION_SECRET=local-dev-secret"
+    "cf:dev": "npm run build && wrangler pages dev dist --kv PRICES --binding ADMIN_PASSWORD=admin --binding SESSION_SECRET=local-dev-secret",
+    "models": "node --max-old-space-size=8192 scripts/convert-models.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
@@ -18,8 +19,12 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261201.1",
+    "@gltf-transform/core": "^4.1.1",
+    "@gltf-transform/extensions": "^4.1.1",
+    "@gltf-transform/functions": "^4.1.1",
     "@types/three": "^0.187.0",
     "dejavu-fonts-ttf": "^2.37.3",
+    "meshoptimizer": "^0.22.0",
     "opentype.js": "^2.0.0",
     "pngjs": "^7.0.0",
     "typescript": "^7.0.2",

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 3,
   "currency": "€",
   "settings": {
     "instagram": "YOUR_INSTAGRAM_HERE",
@@ -8,56 +8,530 @@
   },
   "products": [
     {
-      "id": "keychain",
-      "icon": "keychain",
+      "id": "cactus-happy",
+      "icon": "cactus",
       "custom": "none",
-      "name": { "en": "Classic Keychain", "el": "Κλασικό Μπρελόκ", "ru": "Классический брелок" },
-      "desc": { "en": "Ready-made designs from the studio collection.", "el": "Έτοιμα σχέδια από τη συλλογή του στούντιο.", "ru": "Готовые дизайны из коллекции студии." },
+      "category": "keychains",
+      "model": "kc-cactus-happy",
+      "name": {
+        "en": "Spikey · Happy",
+        "el": "Spikey · Χαρούμενος",
+        "ru": "Спайки · Весёлый"
+      },
+      "desc": {
+        "en": "Our smiling cactus, four colours, real metal chain and ring.",
+        "el": "Ο χαμογελαστός μας κάκτος, τέσσερα χρώματα, αληθινή μεταλλική αλυσίδα και κρίκος.",
+        "ru": "Улыбчивый кактус, четыре цвета, настоящая металлическая цепочка и кольцо."
+      },
       "variants": [
-        { "id": "single", "label": { "en": "Single colour", "el": "Ένα χρώμα", "ru": "Один цвет" }, "price": 5, "visible": true },
-        { "id": "dual", "label": { "en": "Two colours", "el": "Δύο χρώματα", "ru": "Два цвета" }, "price": 6, "visible": true }
+        {
+          "id": "single",
+          "label": {
+            "en": "One keychain",
+            "el": "Ένα μπρελόκ",
+            "ru": "Один брелок"
+          },
+          "price": 7,
+          "visible": true
+        },
+        {
+          "id": "pair",
+          "label": {
+            "en": "Pair",
+            "el": "Ζευγάρι",
+            "ru": "Пара"
+          },
+          "price": 12,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "cactus-angry",
+      "icon": "cactus",
+      "custom": "none",
+      "category": "keychains",
+      "model": "kc-cactus-angry",
+      "name": {
+        "en": "Spikey · Angry",
+        "el": "Spikey · Θυμωμένος",
+        "ru": "Спайки · Сердитый"
+      },
+      "desc": {
+        "en": "For the days when everything is a bit prickly.",
+        "el": "Για τις μέρες που όλα είναι λίγο αγκαθωτά.",
+        "ru": "Для дней, когда всё немного колется."
+      },
+      "variants": [
+        {
+          "id": "single",
+          "label": {
+            "en": "One keychain",
+            "el": "Ένα μπρελόκ",
+            "ru": "Один брелок"
+          },
+          "price": 7,
+          "visible": true
+        },
+        {
+          "id": "pair",
+          "label": {
+            "en": "Pair",
+            "el": "Ζευγάρι",
+            "ru": "Пара"
+          },
+          "price": 12,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "cactus-gun",
+      "icon": "cactus",
+      "custom": "none",
+      "category": "keychains",
+      "model": "kc-cactus-gun",
+      "name": {
+        "en": "Spikey · Armed & grumpy",
+        "el": "Spikey · Οπλισμένος",
+        "ru": "Спайки · Вооружённый"
+      },
+      "desc": {
+        "en": "Bandana on, attitude loaded. Don’t mess with this one.",
+        "el": "Μπαντάνα φορεμένη, διάθεση στα ύψη. Μην τα βάζετε μαζί του.",
+        "ru": "Бандана надета, настрой боевой. С ним лучше не спорить."
+      },
+      "variants": [
+        {
+          "id": "single",
+          "label": {
+            "en": "One keychain",
+            "el": "Ένα μπρελόκ",
+            "ru": "Один брелок"
+          },
+          "price": 7,
+          "visible": true
+        },
+        {
+          "id": "pair",
+          "label": {
+            "en": "Pair",
+            "el": "Ζευγάρι",
+            "ru": "Пара"
+          },
+          "price": 12,
+          "visible": true
+        }
       ]
     },
     {
       "id": "custom-keychain",
       "icon": "keychain",
       "custom": "text",
-      "name": { "en": "Custom Name Keychain", "el": "Μπρελόκ με Όνομα", "ru": "Брелок с именем" },
-      "desc": { "en": "Your name or word, raised letters, your colours.", "el": "Το όνομά σας με ανάγλυφα γράμματα, στα χρώματά σας.", "ru": "Ваше имя объёмными буквами, ваши цвета." },
+      "category": "keychains",
+      "model": "kc-custom",
+      "name": {
+        "en": "Customise your own",
+        "el": "Φτιάξτε το δικό σας",
+        "ru": "Создайте свой"
+      },
+      "desc": {
+        "en": "Your name or word, raised letters, your colours.",
+        "el": "Το όνομά σας με ανάγλυφα γράμματα, στα χρώματά σας.",
+        "ru": "Ваше имя объёмными буквами, ваши цвета."
+      },
       "variants": [
-        { "id": "name", "label": { "en": "Name · up to 10 letters", "el": "Όνομα · έως 10 γράμματα", "ru": "Имя · до 10 букв" }, "price": 8, "visible": true },
-        { "id": "pair", "label": { "en": "Matching pair", "el": "Ζευγάρι", "ru": "Парные" }, "price": 14, "visible": true }
+        {
+          "id": "name",
+          "label": {
+            "en": "Name · up to 10 letters",
+            "el": "Όνομα · έως 10 γράμματα",
+            "ru": "Имя · до 10 букв"
+          },
+          "price": 8,
+          "visible": true
+        },
+        {
+          "id": "pair",
+          "label": {
+            "en": "Matching pair",
+            "el": "Ζευγάρι",
+            "ru": "Парные"
+          },
+          "price": 14,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "litho-plain",
+      "icon": "litho",
+      "custom": "photo",
+      "category": "lithophanes",
+      "model": "litho-plain",
+      "name": {
+        "en": "Plain Lithophane",
+        "el": "Λιθοφάνεια χωρίς πλαίσιο",
+        "ru": "Литофания без рамки"
+      },
+      "desc": {
+        "en": "Just the panel — hold it to a window or a lamp.",
+        "el": "Μόνο το πάνελ — μπροστά σε παράθυρο ή λάμπα.",
+        "ru": "Только панель — к окну или лампе."
+      },
+      "variants": [
+        {
+          "id": "grayscale",
+          "label": {
+            "en": "Grayscale",
+            "el": "Ασπρόμαυρη",
+            "ru": "Чёрно-белая"
+          },
+          "price": 12,
+          "visible": true
+        },
+        {
+          "id": "colour",
+          "label": {
+            "en": "Colour",
+            "el": "Έγχρωμη",
+            "ru": "Цветная"
+          },
+          "price": 18,
+          "visible": true
+        }
       ]
     },
     {
       "id": "litho-box",
       "icon": "box",
       "custom": "photo",
-      "name": { "en": "Lithophane Wall Box", "el": "Λιθοφάνεια Κουτί Τοίχου", "ru": "Литофания — настенный бокс" },
-      "desc": { "en": "Hangs on the wall, glows with a built-in LED.", "el": "Κρεμιέται στον τοίχο και φωτίζεται με ενσωματωμένο LED.", "ru": "Вешается на стену, светится встроенным LED." },
+      "category": "lithophanes",
+      "model": "litho-box",
+      "name": {
+        "en": "Lithophane Light Box",
+        "el": "Λιθοφάνεια σε Φωτεινό Κουτί",
+        "ru": "Литофания в световом боксе"
+      },
+      "desc": {
+        "en": "Black box with a full LED board; the panel slides in from the top.",
+        "el": "Μαύρο κουτί με πλακέτα LED· το πάνελ μπαίνει από πάνω.",
+        "ru": "Чёрный бокс с LED-панелью; литофания вставляется сверху."
+      },
       "variants": [
-        { "id": "standard", "label": { "en": "Standard size · with LED", "el": "Κανονικό μέγεθος · με LED", "ru": "Стандартный размер · с LED" }, "price": 35, "visible": true }
+        {
+          "id": "grayscale",
+          "label": {
+            "en": "Grayscale",
+            "el": "Ασπρόμαυρη",
+            "ru": "Чёрно-белая"
+          },
+          "price": 35,
+          "visible": true
+        },
+        {
+          "id": "colour",
+          "label": {
+            "en": "Colour",
+            "el": "Έγχρωμη",
+            "ru": "Цветная"
+          },
+          "price": 45,
+          "visible": true
+        }
       ]
     },
     {
       "id": "litho-frame",
       "icon": "frame",
       "custom": "photo",
-      "name": { "en": "Lithophane Frame", "el": "Λιθοφάνεια Κορνίζα", "ru": "Литофания в рамке" },
-      "desc": { "en": "A standing frame — place it by a window or a lamp.", "el": "Κορνίζα που στέκεται — δίπλα σε παράθυρο ή λάμπα.", "ru": "Рамка на подставке — у окна или лампы." },
+      "category": "lithophanes",
+      "model": "litho-frame",
+      "name": {
+        "en": "Lithophane Frame",
+        "el": "Λιθοφάνεια σε Κορνίζα",
+        "ru": "Литофания в рамке"
+      },
+      "desc": {
+        "en": "Frame, backlight board and light-guide plate, with a fold-out stand.",
+        "el": "Κορνίζα, πλακέτα οπίσθιου φωτισμού και πλάκα διάχυσης, με στήριγμα.",
+        "ru": "Рамка, панель подсветки и световод, с откидной подставкой."
+      },
       "variants": [
-        { "id": "standard", "label": { "en": "Standard size", "el": "Κανονικό μέγεθος", "ru": "Стандартный размер" }, "price": 22, "visible": true }
+        {
+          "id": "grayscale",
+          "label": {
+            "en": "Grayscale",
+            "el": "Ασπρόμαυρη",
+            "ru": "Чёрно-белая"
+          },
+          "price": 30,
+          "visible": true
+        },
+        {
+          "id": "colour",
+          "label": {
+            "en": "Colour",
+            "el": "Έγχρωμη",
+            "ru": "Цветная"
+          },
+          "price": 40,
+          "visible": true
+        }
       ]
     },
     {
-      "id": "bookmark",
-      "icon": "bookmark",
-      "custom": "text",
-      "name": { "en": "Custom Bookmark", "el": "Σελιδοδείκτης με Όνομα", "ru": "Именная закладка" },
-      "desc": { "en": "Layered colours, your name, optional tassel.", "el": "Πολύχρωμες στρώσεις, το όνομά σας, προαιρετική φούντα.", "ru": "Слои цвета, ваше имя, кисточка по желанию." },
+      "id": "coaster-hex",
+      "icon": "coaster",
+      "custom": "none",
+      "category": "coasters",
+      "model": "coaster-hex",
+      "name": {
+        "en": "Honeycomb Coaster",
+        "el": "Σουβέρ Κηρήθρα",
+        "ru": "Подставка «Соты»"
+      },
+      "desc": {
+        "en": "Hexagon with a raised two-colour honeycomb.",
+        "el": "Εξάγωνο με δίχρωμη ανάγλυφη κηρήθρα.",
+        "ru": "Шестигранник с двухцветными объёмными сотами."
+      },
       "variants": [
-        { "id": "plain", "label": { "en": "Name bookmark", "el": "Σελιδοδείκτης με όνομα", "ru": "Закладка с именем" }, "price": 6, "visible": true },
-        { "id": "tassel", "label": { "en": "With tassel", "el": "Με φούντα", "ru": "С кисточкой" }, "price": 8, "visible": true }
+        {
+          "id": "single",
+          "label": {
+            "en": "One coaster",
+            "el": "Ένα σουβέρ",
+            "ru": "Одна подставка"
+          },
+          "price": 6,
+          "visible": true
+        },
+        {
+          "id": "set4",
+          "label": {
+            "en": "Set of 4",
+            "el": "Σετ των 4",
+            "ru": "Набор из 4"
+          },
+          "price": 20,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "coaster-wave",
+      "icon": "coaster",
+      "custom": "none",
+      "category": "coasters",
+      "model": "coaster-wave",
+      "name": {
+        "en": "Waves Coaster",
+        "el": "Σουβέρ Κύματα",
+        "ru": "Подставка «Волны»"
+      },
+      "desc": {
+        "en": "Round, with rippling rings like the sea.",
+        "el": "Στρογγυλό, με κυματιστούς κύκλους σαν τη θάλασσα.",
+        "ru": "Круглая, с волнистыми кольцами, как море."
+      },
+      "variants": [
+        {
+          "id": "single",
+          "label": {
+            "en": "One coaster",
+            "el": "Ένα σουβέρ",
+            "ru": "Одна подставка"
+          },
+          "price": 6,
+          "visible": true
+        },
+        {
+          "id": "set4",
+          "label": {
+            "en": "Set of 4",
+            "el": "Σετ των 4",
+            "ru": "Набор из 4"
+          },
+          "price": 20,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "coaster-custom",
+      "icon": "coaster",
+      "custom": "text",
+      "category": "coasters",
+      "model": "coaster-custom",
+      "name": {
+        "en": "Customise your own",
+        "el": "Φτιάξτε το δικό σας",
+        "ru": "Создайте свой"
+      },
+      "desc": {
+        "en": "Initials, a date or a short word — up to 6 characters.",
+        "el": "Αρχικά, ημερομηνία ή μια λέξη — έως 6 χαρακτήρες.",
+        "ru": "Инициалы, дата или короткое слово — до 6 символов."
+      },
+      "variants": [
+        {
+          "id": "single",
+          "label": {
+            "en": "One coaster",
+            "el": "Ένα σουβέρ",
+            "ru": "Одна подставка"
+          },
+          "price": 8,
+          "visible": true
+        },
+        {
+          "id": "set4",
+          "label": {
+            "en": "Set of 4",
+            "el": "Σετ των 4",
+            "ru": "Набор из 4"
+          },
+          "price": 28,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "bookmark-cat",
+      "icon": "bookmark",
+      "custom": "none",
+      "category": "bookmarks",
+      "model": "bm-cat",
+      "name": {
+        "en": "Cat Clip Bookmark",
+        "el": "Σελιδοδείκτης Γατούλα",
+        "ru": "Закладка-клипса «Котик»"
+      },
+      "desc": {
+        "en": "A cat that peeks over your page and clips on gently.",
+        "el": "Μια γατούλα που κρυφοκοιτάζει πάνω από τη σελίδα και κουμπώνει απαλά.",
+        "ru": "Котик выглядывает над страницей и мягко держится на ней."
+      },
+      "variants": [
+        {
+          "id": "single",
+          "label": {
+            "en": "One bookmark",
+            "el": "Ένας σελιδοδείκτης",
+            "ru": "Одна закладка"
+          },
+          "price": 5,
+          "visible": true
+        },
+        {
+          "id": "set3",
+          "label": {
+            "en": "Set of 3",
+            "el": "Σετ των 3",
+            "ru": "Набор из 3"
+          },
+          "price": 12,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "fidget-cookie",
+      "icon": "fidget",
+      "custom": "none",
+      "category": "fidget",
+      "model": "fidget",
+      "name": {
+        "en": "Snap Cookie Fidget",
+        "el": "Fidget Μπισκότο",
+        "ru": "Антистресс «Печенька»"
+      },
+      "desc": {
+        "en": "Two magnetic biscuit halves: twist, snap, repeat. The best desk stress-reliever.",
+        "el": "Δύο μαγνητικά μισά μπισκότου: στρίψε, κλικ, ξανά. Το καλύτερο αντιστρές γραφείου.",
+        "ru": "Две магнитные половинки печенья: поверни, щёлк, ещё раз. Лучший антистресс для стола."
+      },
+      "variants": [
+        {
+          "id": "pack2",
+          "label": {
+            "en": "Pack of 2 · 1 fidget",
+            "el": "Πακέτο 2 · 1 fidget",
+            "ru": "Набор из 2 · 1 игрушка"
+          },
+          "price": 10,
+          "visible": true
+        },
+        {
+          "id": "pack4",
+          "label": {
+            "en": "Pack of 4 · 2 fidgets",
+            "el": "Πακέτο 4 · 2 fidget",
+            "ru": "Набор из 4 · 2 игрушки"
+          },
+          "price": 18,
+          "visible": true
+        },
+        {
+          "id": "pack6",
+          "label": {
+            "en": "Pack of 6 · 3 fidgets",
+            "el": "Πακέτο 6 · 3 fidget",
+            "ru": "Набор из 6 · 3 игрушки"
+          },
+          "price": 25,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "id": "stl-print",
+      "icon": "stl",
+      "custom": "file",
+      "category": "stl",
+      "model": "stl",
+      "name": {
+        "en": "Print your STL",
+        "el": "Τυπώστε το STL σας",
+        "ru": "Печать вашего STL"
+      },
+      "desc": {
+        "en": "Your file, our printers. Final price after we check the model.",
+        "el": "Το αρχείο σας, οι εκτυπωτές μας. Τελική τιμή αφού ελέγξουμε το μοντέλο.",
+        "ru": "Ваш файл, наши принтеры. Итоговая цена — после проверки модели."
+      },
+      "variants": [
+        {
+          "id": "small",
+          "label": {
+            "en": "Small · up to 5 cm",
+            "el": "Μικρό · έως 5 cm",
+            "ru": "Маленький · до 5 см"
+          },
+          "price": 5,
+          "visible": true
+        },
+        {
+          "id": "medium",
+          "label": {
+            "en": "Medium · up to 10 cm",
+            "el": "Μεσαίο · έως 10 cm",
+            "ru": "Средний · до 10 см"
+          },
+          "price": 12,
+          "visible": true
+        },
+        {
+          "id": "large",
+          "label": {
+            "en": "Large · up to 20 cm",
+            "el": "Μεγάλο · έως 20 cm",
+            "ru": "Большой · до 20 см"
+          },
+          "price": 25,
+          "visible": true
+        }
       ]
     }
   ]

@@ -1,10 +1,10 @@
-import type { PriceList, Product, Variant } from './pricing';
+import { type PriceList, type Product, type Variant, CATEGORIES, MODELS, ICONS, migrate, guessCategory } from './pricing';
 import { toast } from './ui/toast';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
 const esc = (s: string) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 const LANGS = ['en', 'el', 'ru'] as const;
-const ICON_CHOICES = ['keychain', 'box', 'frame', 'bookmark'];
+const ICON_CHOICES = Object.keys(ICONS);
 let data: PriceList;
 let dirty = false;
 
@@ -25,7 +25,9 @@ $('#loginForm').addEventListener('submit', async e => {
 
 async function openEditor() {
   $('#login').hidden = true; $('#editor').hidden = false;
-  data = await fetch('/api/prices', { cache: 'no-store' }).then(r => r.json());
+  const [live, defaults] = await Promise.all([fetch('/api/prices', { cache: 'no-store' }).then(r => r.json()), fetch('/prices.default.json').then(r => r.json())]);
+  data = migrate(live, defaults);
+  if (live.version !== data.version) { dirty = true; toast('Upgraded to the new catalogue (categories) — press Save to publish it', 5000); }
   render();
 }
 
@@ -44,7 +46,9 @@ function render() {
         <h3>${esc(p.name.en)}</h3>
         <div class="admin-actions">
           <label>Icon<select data-f="icon">${ICON_CHOICES.map(i => `<option ${i === p.icon ? 'selected' : ''}>${i}</option>`).join('')}</select></label>
-          <label>Customer adds<select data-f="custom">${['none', 'text', 'photo'].map(c => `<option value="${c}" ${c === p.custom ? 'selected' : ''}>${c === 'none' ? 'nothing' : c}</option>`).join('')}</select></label>
+          <label>Category<select data-f="category">${CATEGORIES.map(c => `<option ${c === (p.category ?? guessCategory(p)) ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+          <label>3D model<select data-f="model">${MODELS.map(m => `<option ${m === p.model ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+          <label>Customer adds<select data-f="custom">${['none', 'text', 'photo', 'file'].map(c => `<option value="${c}" ${c === p.custom ? 'selected' : ''}>${c === 'none' ? 'nothing' : c === 'file' ? 'STL file' : c}</option>`).join('')}</select></label>
           <button class="del mini" data-del-p title="Delete product">Delete</button>
         </div>
       </div>
@@ -101,7 +105,7 @@ function newVariant(p: Product): Variant {
 $('#addProduct').addEventListener('click', () => {
   let n = data.products.length + 1;
   while (data.products.some(p => p.id === `product-${n}`)) n++;
-  data.products.push({ id: `product-${n}`, icon: 'keychain', custom: 'none', name: { en: 'New product', el: 'Νέο προϊόν', ru: 'Новый товар' }, desc: { en: '', el: '', ru: '' }, variants: [] });
+  data.products.push({ id: `product-${n}`, icon: 'keychain', custom: 'none', category: 'keychains', model: 'kc-tag', name: { en: 'New product', el: 'Νέο προϊόν', ru: 'Новый товар' }, desc: { en: '', el: '', ru: '' }, variants: [] });
   data.products[data.products.length - 1].variants.push(newVariant(data.products[data.products.length - 1]));
   dirty = true; render();
   scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });

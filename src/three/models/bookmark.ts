@@ -1,108 +1,107 @@
 import * as THREE from 'three';
-import type { Font } from 'three/examples/jsm/loaders/FontLoader.js';
-import { pla, roundedRect, circlePath, extrude, textGeo, Part, GOLD } from '../kit';
+import { pla, extrude, Part, GOLD } from '../kit';
 
-const BW = 1.9, BH = 6.4;
+/** Half-width of the clip and length of the U below the head */
+const BW = 1, L = 4.4, T = .12;
+/** page size of the book */
+export const PW = 4.2, PH = 5.6;
 
-/** Layered bookmark: body · three colour waves · name lettering · tassel. Plus a book. */
-export class Bookmark {
+/**
+ * Cat clip bookmark: a flat cat head on a U-shaped frame. The inner tongue is
+ * cut free on three sides, so it flexes out and clips over a page.
+ * Pieces: frame (head + U) · flex tongue · face details. Plus a book to clip onto.
+ */
+export class CatBookmark {
   group = new THREE.Group();
   mark = new THREE.Group();
+  tongue = new THREE.Group();            // pivot at the top of the tongue
+  face = new THREE.Group();
   book = new THREE.Group();
-  bookCover: THREE.Group;
-  parts!: Record<'body' | 'layers' | 'spine' | 'tassel', Part>;
-  waves: Part[] = [];
-  anchors: Record<'body' | 'layers' | 'spine' | 'tassel', THREE.Object3D>;
-  private letters?: THREE.Mesh;
-  private lettersMat = pla(GOLD, 'silk');
+  page: THREE.Mesh;
+  parts: Record<'frame' | 'tongue' | 'face', Part>;
+  anchors: Record<'head' | 'tongue' | 'slot', THREE.Object3D>;
+  mat: THREE.MeshPhysicalMaterial; cap: THREE.MeshPhysicalMaterial;
 
-  constructor(private font: Font, text: string) {
-    const bodyShape = roundedRect(BW, BH, .4); bodyShape.holes.push(circlePath(.16, 0, BH / 2 - .42));
-    const ink = pla(0x18181a), inkCap = pla(0x18181a, 'matte', false);
-    const body = new THREE.Mesh(extrude(bodyShape, .14, .03), [inkCap, ink]);
-    this.mark.add(body);
+  constructor(color = 0xb9ab98) {
+    this.mat = pla(color, color === GOLD ? 'silk' : 'matte');
+    this.cap = pla(color, color === GOLD ? 'silk' : 'matte', false);
+    const ink = new THREE.MeshStandardMaterial({ color: 0x1a1612, roughness: .7 });
 
-    // three wavy colour layers, each one a filament change higher up
-    const layerGroup = new THREE.Group();
-    const cols = [0xf1eee6, 0xe8836b, GOLD];
-    cols.forEach((col, i) => {
-      const top = -BH / 2 + 1.1 + i * .85;
-      const s = new THREE.Shape();
-      const x0 = -BW / 2 + .12, x1 = BW / 2 - .12, y0 = -BH / 2 + .14;
-      s.moveTo(x0 + .26, y0); s.lineTo(x1 - .26, y0); s.quadraticCurveTo(x1, y0, x1, y0 + .26);
-      s.lineTo(x1, top);
-      for (let k = 0; k <= 24; k++) { const x = x1 - (k / 24) * (x1 - x0); s.lineTo(x, top + Math.sin(k / 24 * Math.PI * 2 + i * 1.3) * .22); }
-      s.lineTo(x0, y0 + .26); s.quadraticCurveTo(x0, y0, x0 + .26, y0);
-      const m = new THREE.Mesh(extrude(s, .05, .01), pla(col, col === GOLD ? 'silk' : 'matte', false));
-      m.position.z = .16 + i * .055;
-      layerGroup.add(m);
-      this.waves.push(new Part(m, new THREE.Vector3(0, 0, .55 + i * .5)));
-    });
-    this.mark.add(layerGroup);
+    // ── outline: U frame + cat head with ears and cheek tufts
+    const s = new THREE.Shape();
+    s.moveTo(-BW, 0); s.lineTo(-BW, -L); s.absarc(0, -L, BW, Math.PI, Math.PI * 2, false); s.lineTo(BW, 0);
+    s.lineTo(1.38, 0); s.quadraticCurveTo(1.52, 0, 1.52, .16);
+    s.lineTo(1.52, .42); s.lineTo(1.7, .5); s.lineTo(1.54, .6); s.lineTo(1.68, .72); s.lineTo(1.5, .8);   // cheek tufts
+    s.lineTo(1.5, 1.25); s.lineTo(1.48, 2.05); s.lineTo(.78, 1.58);                                          // right ear
+    s.quadraticCurveTo(0, 1.8, -.78, 1.58);
+    s.lineTo(-1.48, 2.05); s.lineTo(-1.5, 1.25);                                                              // left ear
+    s.lineTo(-1.5, .8); s.lineTo(-1.68, .72); s.lineTo(-1.54, .6); s.lineTo(-1.7, .5); s.lineTo(-1.52, .42);
+    s.lineTo(-1.52, .16); s.quadraticCurveTo(-1.52, 0, -1.38, 0); s.lineTo(-BW, 0);
+    // eyes are cut through, like the real print
+    for (const x of [-.52, .52]) { const e = new THREE.Path(); e.absellipse(x, .82, .25, .21, 0, Math.PI * 2, true, 0); s.holes.push(e); }
+    // the U opening the tongue sits in (slot = .1 wide)
+    const OW = .66, top = -.22;
+    const hole = new THREE.Path();
+    hole.moveTo(-OW, top); hole.lineTo(OW, top); hole.lineTo(OW, -L); hole.absarc(0, -L, OW, 0, -Math.PI, true); hole.lineTo(-OW, top);
+    s.holes.push(hole);
+    const frame = new THREE.Mesh(extrude(s, T, .025), [this.cap, this.mat]);
+    this.mark.add(frame);
 
-    // tassel: cord through the hole + a little bundle of threads
-    const tassel = new THREE.Group();
-    const cordMat = new THREE.MeshStandardMaterial({ color: 0xd7ad67, roughness: .6, metalness: .2 });
-    const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, BH / 2 - .42, .07), new THREE.Vector3(.25, BH / 2 + .5, .1), new THREE.Vector3(.9, BH / 2 + .55, .1), new THREE.Vector3(1.25, BH / 2 - .2, .1)]);
-    tassel.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, .04, 8), cordMat));
-    const head = new THREE.Mesh(new THREE.SphereGeometry(.13, 16, 12), cordMat); head.position.set(1.25, BH / 2 - .28, .1); tassel.add(head);
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2, r = .05 + (i % 3) * .025;
-      const thread = new THREE.Mesh(new THREE.CylinderGeometry(.018, .012, 1.3, 5), cordMat);
-      thread.position.set(1.25 + Math.cos(a) * r, BH / 2 - .95, .1 + Math.sin(a) * r);
-      thread.rotation.z = Math.cos(a) * .06; tassel.add(thread);
-    }
-    this.mark.add(tassel);
+    // ── tongue (separate so it can flex)
+    const IW = .55;
+    // tongue coordinates are relative to its hinge (y = top); its arc shares the U's centre
+    const cy = -L - top;
+    const tongueShape = new THREE.Shape();
+    tongueShape.moveTo(-IW, 0); tongueShape.lineTo(-IW, cy);
+    tongueShape.absarc(0, cy, IW, Math.PI, Math.PI * 2, false); tongueShape.lineTo(IW, 0); tongueShape.lineTo(-IW, 0);
+    const tongueMesh = new THREE.Mesh(extrude(tongueShape, T * .92, .02), [this.cap, this.mat]);
+    this.tongue.add(tongueMesh); this.tongue.position.set(0, top, .004);
+    this.mark.add(this.tongue);
+
+    // ── face: smile + nose + inner ears (engraved dark lines)
+    const line = (pts: [number, number][], r = .028) => {
+      const c = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, T + .03)));
+      return new THREE.Mesh(new THREE.TubeGeometry(c, 32, r, 6), ink);
+    };
+    this.face.add(line([[-.42, .5], [-.3, .34], [-.12, .32], [0, .45]]), line([[0, .45], [.12, .32], [.3, .34], [.42, .5]]));
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(.08, .1, 3), ink); nose.rotation.z = Math.PI; nose.position.set(0, .54, T + .04); nose.scale.z = .3;
+    this.face.add(nose, line([[1.05, 1.55], [1.32, 1.86], [1.28, 1.4]], .022), line([[-1.05, 1.55], [-1.32, 1.86], [-1.28, 1.4]], .022));
+    this.mark.add(this.face);
 
     this.parts = {
-      body: new Part(body, new THREE.Vector3(0, 0, -.6)),
-      layers: new Part(layerGroup, new THREE.Vector3(0, 0, 0)),
-      spine: new Part(new THREE.Object3D(), new THREE.Vector3()),
-      tassel: new Part(tassel, new THREE.Vector3(1.2, 1.1, .3), new THREE.Euler(0, 0, -.3))
+      frame: new Part(frame, new THREE.Vector3(0, 0, -.6)),
+      tongue: new Part(this.tongue, new THREE.Vector3(0, 0, .8), new THREE.Euler(-.55, 0, 0)),
+      face: new Part(this.face, new THREE.Vector3(0, 0, 1.3))
     };
-    this.anchors = {
-      body: anchor(body, -BW / 2, -BH / 2 + .5, .1),
-      layers: anchor(layerGroup.children[2], BW / 2 - .1, -BH / 2 + 2.6, .1),
-      spine: new THREE.Object3D(),
-      tassel: anchor(head, .15, 0, 0)
-    };
-    this.setText(text);
+    this.anchors = { head: anchor(frame, 1.5, 1.3, .1), tongue: anchor(tongueMesh, IW, -2.2, .1), slot: anchor(frame, -OW - .05, -L, .1) };
 
-    // a book to slide into at the end
-    const cover = pla(0x7a2632), pages = new THREE.MeshStandardMaterial({ color: 0xf3ecdc, roughness: .9 });
-    const BKW = 4.6, BKH = 6.2;
-    const back = new THREE.Mesh(new THREE.BoxGeometry(BKW, BKH, .12), cover); back.position.set(BKW / 2, 0, -.52);
-    const block1 = new THREE.Mesh(new THREE.BoxGeometry(BKW - .2, BKH - .25, .38), pages); block1.position.set(BKW / 2, 0, -.26);
-    const block2 = block1.clone(); block2.position.z = .26;
-    this.bookCover = new THREE.Group();
-    const front = new THREE.Mesh(new THREE.BoxGeometry(BKW, BKH, .12), cover); front.position.set(BKW / 2, 0, 0);
-    const title = new THREE.Mesh(new THREE.PlaneGeometry(2.2, .05), new THREE.MeshStandardMaterial({ color: GOLD, metalness: .8, roughness: .3 })); title.position.set(BKW / 2, 1.6, .065);
-    this.bookCover.add(front, title); this.bookCover.position.z = .52;
-    const spine = new THREE.Mesh(new THREE.BoxGeometry(.14, BKH, 1.16), cover); spine.position.set(0, 0, 0);
-    this.book.add(back, block1, block2, this.bookCover, spine);
-    this.book.position.set(-BKW / 2 + .2, -1.6, 0);
+    // ── a book seen from the front: one loose page (the one we clip onto), the rest of the pages, the cover
+    const paper = new THREE.MeshStandardMaterial({ color: 0xf6f0e2, roughness: .85, side: THREE.DoubleSide });
+    const page = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, .02), paper);                     // z = 0
+    const block = new THREE.Mesh(new THREE.BoxGeometry(PW - .05, PH - .1, .55), new THREE.MeshStandardMaterial({ color: 0xeee6d2, roughness: .9 }));
+    block.position.set(-.02, -.04, -.5);
+    const cover = pla(0x7a2632);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(PW + .25, PH + .25, .1), cover); back.position.set(.08, -.04, -.83);
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(.12, PH + .25, .95), cover); spine.position.set(-PW / 2 - .08, -.04, -.4);
+    // a few printed "lines" on the page
+    const print = new THREE.MeshBasicMaterial({ color: 0xbdb3a0 });
+    for (let i = 0; i < 14; i++) {
+      const w = PW - .9 - (i % 4 === 3 ? 1.4 : (i * 37 % 5) * .08);
+      const l = new THREE.Mesh(new THREE.PlaneGeometry(w, .045), print); l.position.set(-PW / 2 + .45 + w / 2, PH / 2 - .9 - i * .32, .012); this.book.add(l);
+    }
+    this.page = page;
+    this.book.add(page, block, back, spine);
     this.book.visible = false;
 
     this.group.add(this.mark, this.book);
   }
 
-  setText(text: string) {
-    if (this.letters) { this.mark.remove(this.letters); this.letters.geometry.dispose(); }
-    const g = textGeo(this.font, text.trim().toUpperCase().slice(0, 14) || ' ', .36, .09);
-    const tw = g.boundingBox!.max.x - g.boundingBox!.min.x;
-    const s = Math.min(1, 3.4 / Math.max(tw, .01));
-    this.letters = new THREE.Mesh(g, this.lettersMat);
-    this.letters.rotation.z = Math.PI / 2; this.letters.scale.setScalar(s);
-    this.letters.position.set(0, .9, .16);
-    this.mark.add(this.letters);
-    this.parts.spine = new Part(this.letters, new THREE.Vector3(0, 0, 2.2));
-    this.anchors.spine.position.set(tw / 2, .2, .1); this.letters.add(this.anchors.spine);
+  setColor(c: number) {
+    for (const m of [this.mat, this.cap]) { m.color.set(c); m.metalness = c === GOLD ? .45 : 0; m.roughness = c === GOLD ? .32 : .55; }
   }
-
-  explode(e: number) {
-    this.parts.body.set(e); this.parts.tassel.set(e); this.parts.spine.set(e);
-    this.waves.forEach(w => w.set(e));
-  }
+  /** flex: 0 = flat, 1 = tongue bent backwards. tuck: 0 = in line with the frame, 1 = sitting behind a page */
+  flex(v: number, tuck = 0) { this.tongue.rotation.x = v * .5; this.tongue.position.z = .004 - tuck * .19; }
+  explode(e: number) { this.parts.frame.set(e); this.parts.face.set(e); this.parts.tongue.set(e); }
 }
 
 function anchor(parent: THREE.Object3D, x: number, y: number, z: number) { const a = new THREE.Object3D(); a.position.set(x, y, z); parent.add(a); return a; }

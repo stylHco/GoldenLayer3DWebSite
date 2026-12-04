@@ -2,8 +2,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type Lenis from 'lenis';
 import { Stage } from './three/stage';
 import { loadFont, GOLD } from './three/kit';
-import { heroExhibit, keychainExhibit, customExhibit, lithoExhibit, bookmarkExhibit, printerExhibit, samplePhoto } from './three/exhibits';
+import { heroExhibit, keychainExhibit, customExhibit, lithoExhibit, coasterExhibit, bookmarkExhibit, fidgetExhibit, stlExhibit, printerExhibit, samplePhoto, type LithoDesign } from './three/exhibits';
 import { photoFromFile } from './three/models/litho';
+import { Showroom } from './three/showroom';
+import { preloadModels } from './three/glb';
+import { attachViewer } from './ui/shop';
 import { onLang, t } from './i18n';
 import { Sound } from './ui/sound';
 import { toast } from './ui/toast';
@@ -18,20 +21,27 @@ const COLORS: [string, number][] = [
 
 export async function initScenes(_lenis: Lenis) {
   const canvas = $<HTMLCanvasElement>('#stage');
-  if (!document.createElement('canvas').getContext('webgl2')) { canvas.remove(); return; }                 // no WebGL: the text-only page still works
+  if (!document.createElement('canvas').getContext('webgl2')) { canvas.remove(); $('.viewer')?.classList.add('no-3d'); return; }   // no WebGL: the text-only page still works
 
+  // the real print files start downloading straight away
+  preloadModels('kc-cactus-happy', 'litho-box', 'litho-frame', 'fidget-top', 'fidget-bottom', 'fidget-cover');
   const stage = new Stage(canvas, $('#callouts'));
   const font = await loadFont();
   const photo = samplePhoto();
 
   const custom = customExhibit(font);
   const litho = lithoExhibit(photo);
-  const bookmark = bookmarkExhibit(font);
+  const coaster = coasterExhibit(font);
+  const bookmark = bookmarkExhibit();
+  const stl = stlExhibit();
   stage.add('hero', heroExhibit(font, photo));
-  stage.add('keychain', keychainExhibit(font));
+  stage.add('keychain', keychainExhibit());
   stage.add('custom', custom);
   stage.add('litho', litho);
+  stage.add('coaster', coaster);
   stage.add('bookmark', bookmark);
+  stage.add('fidget', fidgetExhibit());
+  stage.add('stl', stl);
   stage.add('printer', printerExhibit(font, photo));
   onLang(() => stage.refreshLabels());
 
@@ -41,32 +51,42 @@ export async function initScenes(_lenis: Lenis) {
 
   for (const el of $$('[data-chapter]')) {
     const name = el.dataset.chapter!;
-    // progress through the chapter drives the choreography
-    ScrollTrigger.create({ trigger: el, start: name === 'hero' ? 'top top' : 'top top', end: name === 'hero' ? 'bottom top' : 'bottom bottom', onUpdate: s => stage.setProgress(name, s.progress) });
-    // whichever chapter fills the middle of the screen owns the stage
+    ScrollTrigger.create({ trigger: el, start: 'top top', end: name === 'hero' ? 'bottom top' : 'bottom bottom', onUpdate: s => stage.setProgress(name, s.progress) });
     ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 55%', onToggle: s => { if (s.isActive) stage.setActive(name); } });
   }
 
-  // ── lithophane dock: tabs, light switch, swing, own photo ──
+  // "drag to spin" hint: shows once the first product chapter starts, gone after the first drag
+  const hint = $('#dragHint');
+  let dragged = false;
+  stage.onFirstDrag = () => { dragged = true; hint.classList.remove('show'); };
+  ScrollTrigger.create({ trigger: '#keychains', endTrigger: '#studio', start: 'top 40%', end: 'bottom 60%', onToggle: s => hint.classList.toggle('show', s.isActive && !dragged) });
+
+  // ── lithophane dock: designs, grayscale/colour, light switch, own photo ──
   const dock = $('#lithoDock'), lightBtn = $('#lightBtn');
   ScrollTrigger.create({ trigger: '#lithophanes', start: 'top 40%', end: 'bottom 60%', onToggle: s => { dock.classList.toggle('show', s.isActive); if (!s.isActive) litho.resetOverride(); } });
-  const setTab = (v: 'box' | 'frame') => {
+  const setTab = (v: LithoDesign) => {
     litho.setVariant(v);
     $$('[data-litho]').forEach(b => b.classList.toggle('on', b.dataset.litho === v));
   };
-  $$('[data-litho]').forEach(b => b.addEventListener('click', () => { setTab(b.dataset.litho as 'box' | 'frame'); Sound.click(); }));
+  const setMode = (colour: boolean) => {
+    litho.setColour(colour);
+    $$('#lithoDock [data-mode]').forEach(b => b.classList.toggle('on', (b.dataset.mode === '1') === colour));
+  };
+  $$('[data-litho]').forEach(b => b.addEventListener('click', () => { setTab(b.dataset.litho as LithoDesign); Sound.click(); }));
+  $$('#lithoDock [data-mode]').forEach(b => b.addEventListener('click', () => { setMode(b.dataset.mode === '1'); Sound.tick(); }));
   lightBtn.addEventListener('click', () => litho.toggleLight());
   litho.onLight(on => { lightBtn.setAttribute('aria-pressed', String(on)); on ? Sound.switchOn() : Sound.switchOff(); });
-  $('#swingBtn').addEventListener('click', () => { litho.nudge(); Sound.swing(); });
   $<HTMLInputElement>('#photoInput').addEventListener('change', async e => {
     const f = (e.target as HTMLInputElement).files?.[0];
     if (!f) return;
-    try { litho.setPhoto(await photoFromFile(f)); toast(t('litho.photoOk')); Sound.pop(); } catch { toast('😕'); }
+    try { const c = await photoFromFile(f); litho.setPhoto(c); showroom?.setPhoto(c); toast(t('litho.photoOk')); Sound.pop(); } catch { toast('😕'); }
   });
-  // scrolling into “Wall Box” / “Frame” steps switches the design
+  // scrolling through the steps drives the dock: step 4 → colour, steps 5/6/7 → the three designs
   const steps = $$('#lithophanes .step');
-  ScrollTrigger.create({ trigger: steps[3], start: 'top 55%', onEnter: () => setTab('box'), onEnterBack: () => setTab('box') });
-  ScrollTrigger.create({ trigger: steps[4], start: 'top 55%', onEnter: () => setTab('frame'), onLeaveBack: () => setTab('box') });
+  ScrollTrigger.create({ trigger: steps[3], start: 'top 55%', onEnter: () => setMode(true), onLeaveBack: () => setMode(false) });
+  ([[4, 'plain'], [5, 'box'], [6, 'frame']] as [number, LithoDesign][]).forEach(([i, v], k, arr) => {
+    ScrollTrigger.create({ trigger: steps[i], start: 'top 55%', onEnter: () => setTab(v), onLeaveBack: () => setTab(k ? arr[k - 1][1] : 'plain') });
+  });
 
   // ── custom keychain editor ──
   const name = $<HTMLInputElement>('#ckName');
@@ -86,10 +106,31 @@ export async function initScenes(_lenis: Lenis) {
   swatches($('#ckBase'), base, c => { base = c; custom.setColors(base, letters); });
   swatches($('#ckLetters'), letters, c => { letters = c; custom.setColors(base, letters); });
 
-  // ── bookmark name ──
-  const bm = $<HTMLInputElement>('#bmName');
-  let bmTimer = 0;
-  bm.addEventListener('input', () => { clearTimeout(bmTimer); bmTimer = window.setTimeout(() => bookmark.setText(bm.value), 150); });
+  // ── custom coaster text ──
+  const co = $<HTMLInputElement>('#coText');
+  let coTimer = 0;
+  co.addEventListener('input', () => { co.value = co.value.toUpperCase(); clearTimeout(coTimer); coTimer = window.setTimeout(() => { coaster.setText(co.value); Sound.tick(); }, 140); });
+
+  // ── STL drop zone (parsed locally, never uploaded) ──
+  const drop = $('#stlDrop'), stlInput = $<HTMLInputElement>('#stlInput'), info = $('#stlInfo');
+  const loadStl = async (f?: File | null) => {
+    if (!f) return;
+    if (f.size > 60e6) { toast('Max 60 MB'); return; }
+    try {
+      const i = await stl.load(f);
+      info.textContent = `${f.name} · ${t('stl.size')} ${i.x.toFixed(0)} × ${i.y.toFixed(0)} × ${i.z.toFixed(0)} mm · ${t('stl.vol')} ${i.volume.toFixed(1)} cm³`;
+      drop.classList.add('loaded'); Sound.pop();
+    } catch { toast(t('stl.bad')); }
+  };
+  stlInput.addEventListener('change', () => loadStl(stlInput.files?.[0]));
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); loadStl(e.dataTransfer?.files[0]); });
+
+  // ── the shop's 360° viewer ──
+  let showroom: Showroom | null = null;
+  const vwCanvas = $<HTMLCanvasElement>('#viewer');
+  if (vwCanvas) { showroom = new Showroom(vwCanvas, font, photo); attachViewer(showroom); }
 
   ScrollTrigger.refresh();
 }

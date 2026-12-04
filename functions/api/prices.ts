@@ -25,7 +25,7 @@ export const onRequestPut: PagesFunction<Env> = async ({ request, env }) => {
 };
 
 interface L10n { en: string; el: string; ru: string }
-interface PriceList { version: number; currency: string; settings: { instagram: string; email: string; whatsapp: string }; products: { id: string; icon: string; custom: string; name: L10n; desc: L10n; variants: { id: string; label: L10n; price: number; visible: boolean }[] }[]; updatedAt?: string }
+interface PriceList { version: number; currency: string; settings: { instagram: string; email: string; whatsapp: string }; products: { id: string; icon: string; custom: string; category?: string; model?: string; name: L10n; desc: L10n; variants: { id: string; label: L10n; price: number; visible: boolean }[] }[]; updatedAt?: string }
 
 const str = (v: unknown, max = 300) => typeof v === 'string' && v.length <= max;
 const l10n = (v: unknown) => !!v && typeof v === 'object' && ['en', 'el', 'ru'].every(k => str((v as Record<string, unknown>)[k]));
@@ -37,9 +37,11 @@ function validate(b: unknown): string | null {
   if (!str(x.currency, 4)) return 'currency';
   const s = x.settings;
   if (!s || !str(s.instagram, 60) || !str(s.email, 120) || !str(s.whatsapp, 30)) return 'settings';
-  if (!Array.isArray(x.products) || x.products.length > 40) return 'products';
+  if (!Array.isArray(x.products) || x.products.length > 60) return 'products';
   for (const p of x.products) {
-    if (!slug(p.id) || !str(p.icon, 20) || !['none', 'text', 'photo'].includes(p.custom) || !l10n(p.name) || !l10n(p.desc)) return `product ${p?.id ?? '?'}`;
+    if (!slug(p.id) || !str(p.icon, 20) || !['none', 'text', 'photo', 'file'].includes(p.custom) || !l10n(p.name) || !l10n(p.desc)) return `product ${p?.id ?? '?'}`;
+    if (p.category !== undefined && !['keychains', 'lithophanes', 'coasters', 'bookmarks', 'fidget', 'stl'].includes(p.category)) return `category of ${p.id}`;
+    if (p.model !== undefined && !slug(p.model)) return `model of ${p.id}`;
     if (!Array.isArray(p.variants) || p.variants.length < 1 || p.variants.length > 12) return `variants of ${p.id}`;
     for (const v of p.variants) {
       if (!slug(v.id) || !l10n(v.label) || typeof v.visible !== 'boolean') return `variant ${v?.id ?? '?'} of ${p.id}`;

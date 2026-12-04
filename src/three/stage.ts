@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import gsap from 'gsap';
-import { damp, clamp } from './kit';
+import { damp } from './kit';
+import { Spinner } from './spin';
 import { t, type Key } from '../i18n';
 
 export interface Label { key: Key; obj: THREE.Object3D; show: () => number; side?: 1 | -1 }
@@ -11,6 +12,7 @@ export interface Exhibit {
   /** p = smoothed chapter progress 0..1 */
   update(p: number, dt: number, time: number): void;
   camZ?: number;
+  /** false = not draggable (all exhibits are draggable by default) */
   interactive?: boolean;
   /** extra scale on phones for wide objects */
   mobileScale?: number;
@@ -32,7 +34,8 @@ export class Stage {
   target = new Map<string, number>();
   current = new Map<string, number>();
   visible = false;
-  drag = { yaw: 0, pitch: 0, vyaw: 0, down: false, lastX: 0, lastY: 0, idle: 0 };
+  spin: Spinner;
+  set onFirstDrag(fn: (() => void) | undefined) { this.spin.onFirstDrag = fn; }
   private clock = new THREE.Clock();
   private labelEls = new Map<Label, HTMLElement>();
   private camZ = 12;
@@ -57,7 +60,7 @@ export class Stage {
 
     addEventListener('resize', () => this.resize());
     this.resize();
-    this.bindDrag();
+    this.spin = new Spinner(canvas, .011);
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
@@ -85,11 +88,11 @@ export class Stage {
     this.active = name;
     const h = this.holders.get(name)!, ex = this.exhibits.get(name)!;
     h.visible = true;
-    this.drag.yaw = this.drag.pitch = this.drag.vyaw = 0;
+    this.spin.reset();
     // a springy entrance every time an exhibit takes the stage
     gsap.fromTo(h.scale, { x: .55, y: .55, z: .55 }, { x: 1, y: 1, z: 1, duration: 1.1, ease: 'elastic.out(1, .65)' });
     gsap.fromTo(h.rotation, { y: -1.2 }, { y: 0, duration: 1.2, ease: 'expo.out' });
-    this.canvas.classList.toggle('interactive', !!ex.interactive);
+    this.canvas.classList.toggle('interactive', ex.interactive !== false);
     ex.onEnter?.();
   }
 
@@ -106,23 +109,10 @@ export class Stage {
     this.camera.aspect = w / h;
     const mobile = w <= 960;
     // shift the subject to the right half on desktop, to the upper part on phones
-    if (mobile) this.camera.setViewOffset(w, h, 0, h * .06, w, h);
+    if (mobile) this.camera.setViewOffset(w, h, 0, h * .1, w, h);
     else this.camera.setViewOffset(w, h, -w * .22, 0, w, h);
     this.camZ = mobile ? 19 : 12;
     this.camera.updateProjectionMatrix();
-  }
-
-  private bindDrag() {
-    const c = this.canvas, d = this.drag;
-    c.addEventListener('pointerdown', e => { d.down = true; d.lastX = e.clientX; d.lastY = e.clientY; c.classList.add('dragging'); c.setPointerCapture(e.pointerId); });
-    c.addEventListener('pointermove', e => {
-      if (!d.down) return;
-      const dx = e.clientX - d.lastX, dy = e.clientY - d.lastY;
-      d.lastX = e.clientX; d.lastY = e.clientY;
-      d.vyaw = dx * .012; d.yaw += d.vyaw; d.pitch = clamp(d.pitch + dy * .006, -.7, .7); d.idle = 0;
-    });
-    const up = () => { d.down = false; c.classList.remove('dragging'); };
-    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   }
 
   private frame() {
@@ -133,14 +123,11 @@ export class Stage {
     const p = damp(this.current.get(name)!, this.target.get(name)!, 7, dt);
     this.current.set(name, p);
 
-    // drag: inertia, then glide back to the choreographed pose after a while
-    const d = this.drag;
-    if (!d.down) {
-      d.yaw += d.vyaw; d.vyaw *= .92; d.idle += dt;
-      if (d.idle > 2.5) { d.yaw = damp(d.yaw, Math.round(d.yaw / (Math.PI * 2)) * Math.PI * 2, 2, dt); d.pitch = damp(d.pitch, 0, 2, dt); }
-    }
+    // drag: free 360° in every direction with inertia; after 6 s untouched it glides back to the choreographed pose
+    this.spin.update(dt);
+    if (this.spin.idle > 6) this.spin.home(dt, 1.5);
     // ex.root's rotation belongs to the user's drag; exhibits animate their own children
-    ex.root.rotation.y = d.yaw; ex.root.rotation.x = d.pitch;
+    ex.root.quaternion.copy(this.spin.q);
 
     const camZ = ex.camZ ?? this.camZ;
     this.camera.position.z = damp(this.camera.position.z, this.camZ * (camZ / 12), 4, dt);
@@ -158,8 +145,13 @@ export class Stage {
       if (o <= .01) return;
       l.obj.getWorldPosition(this.v).project(this.camera);
       const x = (this.v.x * .5 + .5) * w, y = (-this.v.y * .5 + .5) * h;
-      const side = l.side ?? 1;
-      el.style.transform = `translate(${side > 0 ? x + 8 : x - el.offsetWidth - 8}px, ${y - 12}px) scale(${.85 + o * .15})`;
+      // keep every label on screen: flip it to the other side of its dot if it would run off, then clamp
+      const lw = el.offsetWidth, pad = 8;
+      let side = l.side ?? 1;
+      if (side > 0 && x + pad + lw > w - pad) side = -1;
+      else if (side < 0 && x - pad - lw < pad) side = 1;
+      const left = Math.min(Math.max(side > 0 ? x + pad : x - lw - pad, pad), w - lw - pad);
+      el.style.transform = `translate(${left}px, ${y - 12}px) scale(${.85 + o * .15})`;
       el.style.flexDirection = side > 0 ? 'row' : 'row-reverse';
     });
   }

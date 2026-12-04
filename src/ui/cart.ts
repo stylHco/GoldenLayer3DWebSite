@@ -98,12 +98,12 @@ function render(stagger: boolean) {
   const body = $('#cartBody'), lang = getLang(), cur = prices.currency;
   $('#cartFoot').classList.toggle('empty', items.length === 0);
   if (!items.length) {
-    body.innerHTML = `<div class="cart-empty"><div class="mini-printer"></div><p>${t('cart.empty')}</p><a class="btn ghost" href="#prices" id="emptyCta">${t('cart.emptyCta')}</a></div>`;
+    body.innerHTML = `<div class="cart-empty"><div class="mini-printer"></div><p>${t('cart.empty')}</p><a class="btn ghost" href="#shop" id="emptyCta">${t('cart.emptyCta')}</a></div>`;
     body.querySelector('#emptyCta')?.addEventListener('click', close);
   } else {
     body.innerHTML = items.map(i => {
       const f = line(i)!;
-      const custom = f.p.custom === 'text' && i.custom ? `<div class="ci-custom">“${esc(i.custom)}”</div>` : f.p.custom === 'photo' ? `<div class="ci-meta">📷 ${t('cart.photoNote')}</div>` : '';
+      const custom = f.p.custom === 'text' && i.custom ? `<div class="ci-custom">“${esc(i.custom)}”</div>` : f.p.custom === 'photo' ? `<div class="ci-meta">📷 ${t('cart.photoNote')}</div>` : f.p.custom === 'file' ? `<div class="ci-meta">✉ ${t('cart.fileNote')}</div>` : '';
       return `<div class="cart-item" data-key="${esc(i.key)}">
         <div class="ci-icon">${ICONS[f.p.icon] ?? ''}</div>
         <div><div class="ci-name">${esc(loc(f.p.name, lang))}</div><div class="ci-meta">${esc(loc(f.v.label, lang))}</div>${custom}</div>
@@ -161,11 +161,11 @@ function message() {
   const cur = prices.currency;
   const lines = items.map((i, n) => {
     const f = line(i)!;
-    const extra = f.p.custom === 'text' && i.custom ? `\n   Text: "${i.custom}"` : f.p.custom === 'photo' ? '\n   Photo: I will send it in this chat' : '';
+    const extra = f.p.custom === 'text' && i.custom ? `\n   Text: "${i.custom}"` : f.p.custom === 'photo' ? '\n   Photo: I will send it in this chat' : f.p.custom === 'file' ? '\n   STL file: I will send it by e-mail' : '';
     return `${n + 1}. ${f.p.name.en} — ${f.v.label.en}\n   Qty ${i.quantity} · ${money(f.v.price * i.quantity, cur)}${extra}`;
   });
   return ['Hello GoldenLayer! I would like to order:', '', ...lines, '', `Estimated total: ${cur}${total().toFixed(2)}`, '',
-    'I understand the items are PLA and should be kept away from direct sun and heat.',
+    'I understand the items are PLA and should be kept away from hot cars and strong summer sun.',
     'Please let me know the next steps for delivery and payment. Thank you!'].join('\n');
 }
 
