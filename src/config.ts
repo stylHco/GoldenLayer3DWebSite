@@ -5,8 +5,8 @@ export const BRAND = {
   name: 'GoldenLayer',
   short: 'GL',
   tagline: 'Designed in layers. Made to last.',
-  logo: '/brand/logo-mark.png',
-  logoSmall: '/brand/logo-mark-small.png'
+  logo: `${import.meta.env.BASE_URL}brand/logo-mark.png`,
+  logoSmall: `${import.meta.env.BASE_URL}brand/logo-mark-small.png`
 };
 
 export interface Settings { instagram: string; email: string; whatsapp: string }
