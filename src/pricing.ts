@@ -20,10 +20,10 @@ export async function loadPrices(): Promise<PriceList> {
   if (cache) return cache;
   let live: PriceList | null = null;
   try {
-    const r = await fetch('/api/prices', { headers: { accept: 'application/json' } });
+    const r = await fetch(`${import.meta.env.BASE_URL}api/prices`, { headers: { accept: 'application/json' } });
     if (r.ok && r.headers.get('content-type')?.includes('json')) live = await r.json();
   } catch { /* offline or local dev without functions */ }
-  const defaults = await (await fetch('/prices.default.json')).json() as PriceList;
+  const defaults = await (await fetch(`${import.meta.env.BASE_URL}prices.default.json`)).json() as PriceList;
   cache = live ? migrate(live, defaults) : defaults;
   return cache;
 }
