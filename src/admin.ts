@@ -25,7 +25,7 @@ $('#loginForm').addEventListener('submit', async e => {
 
 async function openEditor() {
   $('#login').hidden = true; $('#editor').hidden = false;
-  const [live, defaults] = await Promise.all([fetch('/api/prices', { cache: 'no-store' }).then(r => r.json()), fetch('/prices.default.json').then(r => r.json())]);
+  const [live, defaults] = await Promise.all([fetch('/api/prices', { cache: 'no-store' }).then(r => r.json()), fetch(`${import.meta.env.BASE_URL}prices.default.json`).then(r => r.json())]);
   data = migrate(live, defaults);
   if (live.version !== data.version) { dirty = true; toast('Upgraded to the new catalogue (categories) — press Save to publish it', 5000); }
   render();
@@ -131,7 +131,7 @@ $('#saveBtn').addEventListener('click', async () => {
 
 $('#resetBtn').addEventListener('click', async () => {
   if (!confirm('Load the default prices into the editor? Nothing changes on the site until you press Save.')) return;
-  const d = await fetch('/prices.default.json').then(r => r.json());
+  const d = await fetch(`${import.meta.env.BASE_URL}prices.default.json`).then(r => r.json());
   data = { ...d, updatedAt: data.updatedAt }; dirty = true; render();
 });
 
