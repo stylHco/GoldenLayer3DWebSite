@@ -11,7 +11,7 @@ const loader = new GLTFLoader();
 
 export function loadModel(name: string) {
   let p = cache.get(name);
-  if (!p) { p = loader.loadAsync(`/models/${name}.glb`).then(g => g.scene); cache.set(name, p); }
+  if (!p) { p = loader.loadAsync(`${import.meta.env.BASE_URL}models/${name}.glb`).then(g => g.scene); cache.set(name, p); }
   return p;
 }
 /** start downloading early (e.g. while the loader animation runs) */
