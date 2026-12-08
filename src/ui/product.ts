@@ -6,6 +6,7 @@ import { addToCart } from './cart';
 import { toast } from './toast';
 import { Sound } from './sound';
 import type { Showroom } from '../three/showroom';
+import { onViewer, type ViewerHelpers } from '../viewer-hub';
 
 /**
  * /product/?id=… — photos, video and a 360° model on top; option, personalisation
@@ -57,6 +58,7 @@ export function initProduct(c: Catalog) {
   onLang(render);
   wireCustom();
   wireSwipe();
+  onViewer(attachViewer);
 
   $('#pdAdd').addEventListener('click', e => {
     const input = $<HTMLInputElement>('#pdText');
@@ -77,8 +79,8 @@ export function initProduct(c: Catalog) {
   }));
 }
 
-/** called by scenes.ts once three.js has loaded */
-export function attachViewer(v: Showroom, helpers: { photoFromFile: (f: File) => Promise<HTMLCanvasElement> }) {
+/** the 3D viewer arrives once three.js has loaded */
+function attachViewer(v: Showroom, helpers: ViewerHelpers) {
   viewer = v;
   photoFromFile = helpers.photoFromFile;
   v.onInteract = () => $('#pd3d').classList.add('touched');

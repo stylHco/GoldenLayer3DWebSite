@@ -9,6 +9,7 @@ import { initCart, addToCart } from './ui/cart';
 import { initShop } from './ui/shop';
 import { initHome } from './ui/home';
 import { initProduct } from './ui/product';
+import { initStlForm } from './ui/stl-form';
 import { Sound } from './ui/sound';
 import { toast } from './ui/toast';
 
@@ -192,6 +193,7 @@ pricesP.then(list => {
   initShop(list);
   initHome(list);
   initProduct(list);
+  initStlForm(list);
 });
 
 $$<HTMLButtonElement>('.add-btn').forEach(b => b.addEventListener('click', async () => {

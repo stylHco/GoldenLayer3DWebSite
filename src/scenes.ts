@@ -6,7 +6,7 @@ import { heroExhibit, keychainExhibit, customExhibit, lithoExhibit, coasterExhib
 import { photoFromFile } from './three/models/litho';
 import { Showroom } from './three/showroom';
 import { preloadModels } from './three/glb';
-import { attachViewer } from './ui/product';
+import { provideViewer } from './viewer-hub';
 import { onLang, t } from './i18n';
 import { Sound } from './ui/sound';
 import { toast } from './ui/toast';
@@ -76,7 +76,7 @@ export async function initScenes(_lenis: Lenis) {
 
   // ── the shop's 360° viewer ──
   const vwCanvas = $<HTMLCanvasElement>('#viewer');
-  if (vwCanvas) { showroom = new Showroom(vwCanvas, font, photo); attachViewer(showroom, { photoFromFile }); }
+  if (vwCanvas) { showroom = new Showroom(vwCanvas, font, photo); provideViewer(showroom, { photoFromFile }); }
 
   ScrollTrigger.refresh();
 }
@@ -140,6 +140,7 @@ function wireCoaster(coaster: ReturnType<typeof coasterExhibit>) {
 // ── STL drop zone (parsed locally, never uploaded) ──
 function wireStl(stl: ReturnType<typeof stlExhibit>) {
   const drop = $('#stlDrop'), stlInput = $<HTMLInputElement>('#stlInput'), info = $('#stlInfo');
+  if (!drop || !stlInput) { void stl; return; }
   const loadStl = async (f?: File | null) => {
     if (!f) return;
     if (f.size > 60e6) { toast('Max 60 MB'); return; }

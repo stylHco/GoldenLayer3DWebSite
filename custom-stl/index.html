@@ -10,6 +10,83 @@
   <!-- include:top -->
 
   <main id="top">
+    <!-- ═════════ PRINT YOUR FILE (design B): file → how → where to send the price ═════════ -->
+    <section class="sf" id="stlForm">
+      <div class="sf-head">
+        <span class="pd-eyebrow" data-i18n="sf.eyebrow">Print your file</span>
+        <h1 class="b-title sf-title" data-i18n="sf.title">Have a 3D file? We'll print it.</h1>
+        <p data-i18n="sf.lead">Spare parts, gifts, figurines, prototypes. Send the file, get a price, then we print.</p>
+      </div>
+
+      <form class="sf-form" id="sfForm" novalidate>
+        <!-- 1 · file -->
+        <fieldset class="pd-step">
+          <legend class="pd-step-title"><span>1</span> <span data-i18n="sf.s1">Your file</span></legend>
+          <label class="sf-drop" id="sfDrop">
+            <input type="file" id="sfFile" name="file" accept=".stl,.3mf,.obj,model/stl,model/3mf" />
+            <span class="sf-drop-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></span>
+            <b data-i18n="sf.choose">Choose an .STL, .3MF or .OBJ file</b>
+            <span data-i18n="sf.limit">Up to 50 MB · or drop it here</span>
+          </label>
+          <div class="sf-preview" id="sfPreview" hidden>
+            <div class="sf-3d" id="sf3d">
+              <canvas id="viewer" aria-label="3D preview of your file — drag to rotate" data-i18n-aria="sf.3dLabel"></canvas>
+              <span class="sf-hint" data-i18n="drag.hint">Drag to spin 360°</span>
+              <span class="sf-no3d" id="sfNo3d" hidden data-i18n="sf.no3d">No preview for this file type — we'll check it for you.</span>
+              <button type="button" class="sf-change" id="sfChange" data-i18n="sf.change">Change</button>
+            </div>
+            <div class="sf-file"><b id="sfName"></b><span id="sfInfo"></span></div>
+          </div>
+        </fieldset>
+
+        <!-- 2 · how -->
+        <fieldset class="pd-step">
+          <legend class="pd-step-title"><span>2</span> <span data-i18n="sf.s2">How should we print it?</span></legend>
+          <div class="sf-box">
+            <span class="sf-label"><span data-i18n="sf.colour">Colour</span> · <b id="sfColourName"></b></span>
+            <div class="sf-swatches" id="sfSwatches" role="radiogroup" aria-label="Colour" data-i18n-aria="sf.colour"></div>
+          </div>
+          <div class="sf-box sf-row">
+            <span class="sf-label"><b data-i18n="sf.qty">Quantity</b><span data-i18n="sf.material">Material: PLA</span></span>
+            <div class="qty sf-qty"><button type="button" data-q="-1" aria-label="−">−</button><span id="sfQty">1</span><button type="button" data-q="1" aria-label="+">+</button></div>
+          </div>
+          <label class="b-field sf-note"><span data-i18n="sf.note">Anything we should know? (optional)</span>
+            <textarea id="sfNoteText" name="note" rows="3" maxlength="600" data-i18n-ph="sf.notePh" placeholder="e.g. it needs to hold 2 kg, or print it 50% bigger"></textarea>
+          </label>
+        </fieldset>
+
+        <!-- 3 · contact -->
+        <fieldset class="pd-step">
+          <legend class="pd-step-title"><span>3</span> <span data-i18n="sf.s3">Where do we send the price?</span></legend>
+          <div class="sf-via" id="sfVia" role="radiogroup">
+            <button type="button" data-via="instagram" aria-checked="true" role="radio">Instagram</button>
+            <button type="button" data-via="whatsapp" aria-checked="false" role="radio">WhatsApp</button>
+            <button type="button" data-via="email" aria-checked="false" role="radio">E-mail</button>
+          </div>
+          <label class="b-field"><span id="sfContactLabel"></span>
+            <input id="sfContact" name="contact" autocomplete="off" maxlength="120" required />
+          </label>
+          <label class="b-field"><span data-i18n="sf.name">Your name (optional)</span>
+            <input id="sfName2" name="name" autocomplete="given-name" maxlength="60" />
+          </label>
+        </fieldset>
+
+        <div class="sf-send">
+          <button class="btn gold b-block sf-submit" id="sfSubmit" type="submit" disabled><span data-i18n="sf.send">Send for a price</span></button>
+          <div class="sf-progress" id="sfProgress" hidden><i id="sfBar"></i></div>
+          <p class="sf-small" data-i18n="sf.small">Nothing to pay now. We check the file and send you a price — you decide.</p>
+          <p class="sf-error" id="sfError" role="alert" hidden></p>
+        </div>
+      </form>
+
+      <div class="sf-done" id="sfDone" hidden tabindex="-1">
+        <span class="sf-done-ico" aria-hidden="true">✓</span>
+        <h2 class="b-h1" data-i18n="sf.doneT">Got it — thank you!</h2>
+        <p id="sfDoneText"></p>
+        <button class="btn ghost" id="sfAgain" type="button" data-i18n="sf.again">Send another file</button>
+      </div>
+    </section>
+
     <!-- ═════════ CUSTOM STL ═════════ -->
     <section class="chapter" id="custom-stl" data-chapter="stl">
       <div class="steps">
@@ -21,17 +98,12 @@
         <article class="step">
           <h3 class="display" data-i18n="stl.s2.title">Drop it in. Spin it around.</h3>
           <p data-i18n="stl.s2.text">Your file opens right here in your browser — nothing is uploaded. Check it from every side, see its size, then send it to us with your order.</p>
-          <label class="drop glass" id="stlDrop">
-            <input type="file" accept=".stl,model/stl" id="stlInput" hidden />
-            <span class="drop-ic">⬆</span><b data-i18n="stl.drop">Drop an .stl file here or tap to choose</b>
-            <span class="drop-info mono" id="stlInfo"></span>
-          </label>
         </article>
         <article class="step">
           <h3 class="display" data-i18n="stl.s3.title">From file to object.</h3>
           <p data-i18n="stl.s3.text">We check the model, choose the right material and settings, and tell you the exact price before a single layer is printed.</p>
           <div class="step-actions">
-            <a class="btn gold" href="/shop/?cat=stl"><span data-i18n="stl.cta">Get a quote</span><i>→</i></a>
+            <a class="btn gold" href="#stlForm"><span data-i18n="stl.cta">Get a quote</span><i>↑</i></a>
             <a class="text-link mail-link" data-i18n="stl.mail">Send it by e-mail →</a>
           </div>
         </article>
