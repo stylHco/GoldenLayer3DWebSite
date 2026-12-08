@@ -2,10 +2,12 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { applyI18n, setLang, onLang, t, type Lang } from './i18n';
-import { loadPrices, ICONS } from './pricing';
+import { ICONS } from './pricing';
+import { loadCatalog } from './catalog';
 import { instagramUrl, instagramLabel } from './config';
 import { initCart, addToCart } from './ui/cart';
 import { initShop } from './ui/shop';
+import { initHome } from './ui/home';
 import { Sound } from './ui/sound';
 import { toast } from './ui/toast';
 
@@ -98,6 +100,7 @@ function paintTheme(origin?: { x: number; y: number }) {
   if (document.documentElement.dataset.theme === next) return;
   const apply = () => {
     document.documentElement.dataset.theme = next;
+    document.dispatchEvent(new Event('gl:theme'));
     $('meta[name="theme-color"]').setAttribute('content', next === 'dark' ? '#141210' : '#f6f2e9');
   };
   Sound.themeFlip();
@@ -175,7 +178,7 @@ $$('.btn, .magnetic').forEach(el => {
 });
 
 // ───────────────── data: prices, contact links, cart ─────────────────
-const pricesP = track(loadPrices());
+const pricesP = track(loadCatalog());
 pricesP.then(list => {
   const s = list.settings;
   $$<HTMLAnchorElement>('.ig-link').forEach(a => { a.href = instagramUrl(s.instagram); });
@@ -186,6 +189,7 @@ pricesP.then(list => {
   $$<HTMLAnchorElement>('.wa-link').forEach(a => { a.hidden = !wa; if (wa) a.href = `https://wa.me/${wa}`; });
   initCart(list);
   initShop(list);
+  initHome(list);
 });
 
 $$<HTMLButtonElement>('.add-btn').forEach(b => b.addEventListener('click', async () => {
@@ -259,6 +263,11 @@ const reveal = (sel: string, trigger: string, vars: gsap.TweenVars, start = 'top
   if (REDUCED || !$(sel) || !$(trigger)) return;
   gsap.from(sel, { ...vars, scrollTrigger: { trigger, start } });
 };
+if (!REDUCED && $('#catGrid')) {
+  ScrollTrigger.batch('.b-cat', { start: 'top 92%', once: true, onEnter: els => gsap.fromTo(els, { y: 40, opacity: 0, scale: .9 }, { y: 0, opacity: 1, scale: 1, stagger: .07, duration: .7, ease: 'back.out(1.8)' }) });
+  reveal('.b-pers-card', '.b-pers', { y: 60, opacity: 0, rotate: -2, duration: 1, ease: 'expo.out' }, 'top 85%');
+  reveal('.b-story-card', '.b-story', { y: 60, opacity: 0, duration: 1, ease: 'expo.out' }, 'top 90%');
+}
 reveal('.col-card', '.col-grid', { y: 90, opacity: 0, rotateX: -18, transformPerspective: 900, stagger: .08, duration: 1.1, ease: 'expo.out' }, 'top 85%');
 reveal('.collections .section-head > *', '.collections', { y: 40, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out' }, 'top 75%');
 reveal('.nc-link > :not(.nc-icon)', '.next-chapter', { y: 60, opacity: 0, stagger: .08, duration: 1.1, ease: 'expo.out' }, 'top 85%');
@@ -269,10 +278,6 @@ if (!REDUCED && $('.sun-copy')) {
 if (!REDUCED && $('.contact-cards')) {
   gsap.from('.contact-card', { y: 80, opacity: 0, rotate: 3, stagger: .12, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.contact-cards', start: 'top 85%' } });
   gsap.from('#contact .section-head > *', { y: 40, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#contact', start: 'top 75%' } });
-}
-if (!REDUCED && $('#shop')) {
-  gsap.from('#shop .section-head > *, #catTabs', { y: 40, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#shop', start: 'top 75%' } });
-  gsap.from('.viewer', { scale: .9, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.shop-body', start: 'top 85%' } });
 }
 reveal('.care-col li', '.care', { x: -20, opacity: 0, stagger: .06, duration: .7, ease: 'expo.out' }, 'top 85%');
 
@@ -303,6 +308,11 @@ function decode(el: HTMLElement, dur = 1100) {
 function heroIn() {
   if (REDUCED) { $$('.count').forEach(el => { el.textContent = el.dataset.to!; }); return; }
   gsap.from('.site-header', { y: -80, opacity: 0, duration: 1, ease: 'expo.out' });
+  if ($('.b-hero')) {
+    gsap.from('.b-hero', { y: 40, scale: .94, opacity: 0, duration: .9, ease: 'back.out(1.6)' });
+    gsap.from('.b-hero-pic', { y: -260, rotate: -25, duration: 1.1, delay: .25, ease: 'bounce.out' });
+    gsap.fromTo('.b-gifts .b-chip', { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .7, stagger: .06, delay: .45, ease: 'back.out(2)', clearProps: 'transform,opacity' });
+  }
   if (!$('.hero')) return;
   $$('.decode').forEach((el, i) => setTimeout(() => decode(el), i * 250));
   gsap.from('.hero-copy .eyebrow, .hero-copy .lead, .hero-copy .actions, .hero-stats > div, .scroll-cue', { y: 40, opacity: 0, duration: 1.2, stagger: .08, ease: 'expo.out', delay: .2 });
@@ -316,7 +326,7 @@ onLang(() => { /* re-run decode quickly on language switch */ $$('.decode').forE
 // ───────────────── finish loading ─────────────────
 if (QUICK) {
   // already met the printer this visit: show the page now, the 3D fades in when it's ready
-  if ($('.hero')) heroIn();
+  if ($('.hero, .b-hero')) heroIn();
   threeP.then(() => ScrollTrigger.refresh());
 } else Promise.all([minTime, Promise.allSettled([pricesP, threeP, document.fonts.ready])]).then(() => {
   gsap.to(loader, { target: 1, duration: .5, ease: 'power2.out', onComplete: () => {

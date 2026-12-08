@@ -6,7 +6,7 @@ import { heroExhibit, keychainExhibit, customExhibit, lithoExhibit, coasterExhib
 import { photoFromFile } from './three/models/litho';
 import { Showroom } from './three/showroom';
 import { preloadModels } from './three/glb';
-import { attachViewer } from './ui/shop';
+import { attachViewer } from './ui/product';
 import { onLang, t } from './i18n';
 import { Sound } from './ui/sound';
 import { toast } from './ui/toast';

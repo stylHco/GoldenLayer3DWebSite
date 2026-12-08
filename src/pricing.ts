@@ -59,7 +59,7 @@ export function guessCategory(p: Product): Category {
 
 export const money = (n: number, cur = '€') => `${cur}${n.toFixed(n % 1 ? 2 : 0)}`;
 export const loc = (l: L10n, lang: Lang) => l?.[lang] || l?.en || '';
-export function findVariant(list: PriceList, productId: string, variantId?: string) {
+export function findVariant<P extends { id: string; variants: Variant[] }>(list: { products: P[] }, productId: string, variantId?: string) {
   const p = list.products.find(x => x.id === productId);
   if (!p) return null;
   const v = p.variants.find(x => x.id === variantId && x.visible) ?? p.variants.find(x => x.visible);

@@ -10,26 +10,15 @@
   <!-- include:top -->
 
   <main id="top">
-    <!-- ═════════ SHOP : categories + 360° viewer ═════════ -->
-    <section class="shop" id="shop">
-      <div class="section-head">
-        <span class="eyebrow" data-i18n="shop.eyebrow">The collection</span>
-        <h2 class="display" data-i18n="shop.title">Pick it. Spin it. Make it yours.</h2>
-        <p data-i18n="shop.text">Every piece, in 3D — drag it around and look at it from every side. All prices include the design work; delivery within Cyprus is arranged when we confirm your order.</p>
+    <!-- ═════════ SHOP (design B): chips → featured → grid; tap a product for photos, 360° and options ═════════ -->
+    <section class="b-shop" id="shop">
+      <div class="b-shop-head">
+        <h1 class="b-title" id="shopTitle" data-i18n="nav.shop">Shop</h1>
+        <p id="shopSub" data-i18n="shop.sub">Printed to order in Cyprus. Tap a piece to see it from every side.</p>
       </div>
-      <div class="cat-tabs" id="catTabs" role="tablist"></div>
-      <div class="shop-body">
-        <div class="viewer glass">
-          <canvas id="viewer" aria-label="3D product viewer — drag to rotate"></canvas>
-          <div class="vw-top"><b class="vw-name display" id="vwName"></b></div>
-          <div class="vw-hint mono"><span class="dh-hand">↻</span> <span data-i18n="drag.hint">Drag to spin 360°</span></div>
-          <div class="vw-hud" id="vwLitho" hidden>
-            <div class="seg seg-mode" id="vwModes"><button data-vw-colour="0" data-i18n="litho.gray">B&amp;W</button><button data-vw-colour="1" data-i18n="litho.colour">Colour</button></div>
-            <button class="dock-btn light-toggle" id="vwLight" aria-pressed="true"><span class="bulb"></span><span data-i18n="litho.light">Light</span></button>
-          </div>
-        </div>
-        <div class="shop-list" id="shopList"></div>
-      </div>
+      <div class="b-rail" id="shopChips" role="tablist" aria-label="Categories"></div>
+      <div id="shopFeat"></div>
+      <div class="b-grid" id="shopGrid" aria-live="polite"></div>
     </section>
 
     <!-- include:sun -->

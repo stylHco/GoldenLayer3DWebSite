@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { t, getLang, onLang } from '../i18n';
-import { type PriceList, money, loc, findVariant, ICONS } from '../pricing';
+import { money, loc, findVariant, ICONS } from '../pricing';
+import { type Catalog, pictureHtml } from '../catalog';
 import { instagramUrl, instagramLabel } from '../config';
 import { Sound } from './sound';
 import { toast } from './toast';
@@ -11,7 +12,8 @@ export interface CartItem { key: string; productId: string; variantId: string; c
 const STORE = 'goldenlayer-showcase-cart';
 
 let items: CartItem[] = read();
-let prices: PriceList;
+type Shop = Pick<Catalog, 'currency' | 'settings' | 'products'>;
+let prices: Shop;
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 
 function read(): CartItem[] { try { return JSON.parse(localStorage.getItem(STORE) ?? '[]'); } catch { return []; } }
@@ -21,10 +23,11 @@ const line = (i: CartItem) => findVariant(prices, i.productId, i.variantId);
 const count = () => items.reduce((n, i) => n + i.quantity, 0);
 const total = () => items.reduce((n, i) => n + (line(i)?.v.price ?? 0) * i.quantity, 0);
 
-export function initCart(list: PriceList) {
+export function initCart(list: Shop) {
   prices = list;
   items = items.filter(i => line(i));       // drop products that no longer exist
   $('#cartBtn').addEventListener('click', open);
+  $('#cartBar').addEventListener('click', open);
   $('#cartClose').addEventListener('click', close);
   $('#cartScrim').addEventListener('click', close);
   addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
@@ -77,6 +80,13 @@ function updateBadge(animate: boolean) {
   badge.textContent = String(c);
   badge.classList.toggle('show', c > 0);
   if (animate) { const btn = $('#cartBtn'); btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump'); }
+  // the sticky "2 items · €19 — View cart" bar at the bottom of the screen
+  const bar = $('#cartBar');
+  bar.classList.toggle('show', c > 0);
+  const form = new Intl.PluralRules(getLang()).select(c);
+  $('#cartBarCount').textContent = `${c} ${t(form === 'one' ? 'cart.item' : form === 'many' ? 'cart.itemsMany' : 'cart.items')}`;
+  $('#cartBarTotal').textContent = money(total(), prices.currency);
+  if (animate && c > 0) gsap.fromTo(bar, { y: 8 }, { y: 0, duration: .5, ease: 'back.out(3)' });
 }
 
 function open() {
@@ -106,7 +116,7 @@ function render(stagger: boolean) {
       const f = line(i)!;
       const custom = f.p.custom === 'text' && i.custom ? `<div class="ci-custom">“${esc(i.custom)}”</div>` : f.p.custom === 'photo' ? `<div class="ci-meta">📷 ${t('cart.photoNote')}</div>` : f.p.custom === 'file' ? `<div class="ci-meta">✉ ${t('cart.fileNote')}</div>` : '';
       return `<div class="cart-item" data-key="${esc(i.key)}">
-        <div class="ci-icon">${ICONS[f.p.icon] ?? ''}</div>
+        <div class="ci-icon">${pictureHtml(f.p, 'ci-pic')}</div>
         <div><div class="ci-name">${esc(loc(f.p.name, lang))}</div><div class="ci-meta">${esc(loc(f.v.label, lang))}</div>${custom}</div>
         <div class="ci-right"><b class="ci-price">${money(f.v.price * i.quantity, cur)}</b>
           <div class="qty"><button data-q="-1" aria-label="−">−</button><span>${i.quantity}</span><button data-q="1" aria-label="+">+</button></div>

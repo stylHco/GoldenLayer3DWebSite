@@ -10,75 +10,67 @@
   <!-- include:top -->
 
   <main id="top">
-    <!-- ═════════ HERO ═════════ -->
-    <section class="hero" data-chapter="hero">
-      <div class="hero-copy">
-        <span class="eyebrow" data-i18n="hero.eyebrow">3D printing studio · Cyprus</span>
-        <h1 class="display hero-title"><span class="decode" data-i18n="hero.title1">Objects from</span><br /><em class="decode" data-i18n="hero.title2">another layer.</em></h1>
-        <p class="lead" data-i18n="hero.lead">Keychains, lithophanes, coasters and bookmarks — or your own STL. Designed by us, printed layer by layer, made just for you.</p>
-        <div class="actions">
-          <a class="btn gold magnetic" href="#collections"><span data-i18n="hero.cta">See how they're made</span><i>↓</i></a>
-          <a class="btn ghost magnetic" href="/shop/" data-i18n="hero.cta2">Shop the collection</a>
-        </div>
-      </div>
-      <div class="hero-stats">
-        <div><b class="count" data-to="0.12">0</b><span class="mono">mm</span><small data-i18n="hero.stat1">finest layer</small></div>
-        <div><b class="count" data-to="100">0</b><span class="mono">%</span><small data-i18n="hero.stat2">made to order</small></div>
-        <div><b class="count" data-to="3">0</b><small data-i18n="hero.stat3">languages, one studio</small></div>
-      </div>
-      <div class="scroll-cue"><span></span><i class="mono" data-i18n="hero.scroll">Scroll — the products take themselves apart</i></div>
+    <!-- ═════════ HERO : Spikey hops ═════════ -->
+    <section class="b-hero-wrap">
+      <a class="b-hero" href="/shop/?cat=keychains">
+        <span class="b-shine" aria-hidden="true"></span>
+        <span class="b-hero-copy">
+          <span class="b-badge" data-i18n="home.badge">Meet Spikey</span>
+          <h1 class="b-hero-title" data-i18n="home.h1">Tiny things with big personality.</h1>
+        </span>
+        <span class="b-hero-pic" aria-hidden="true"><img src="/products/cactus-happy.png" alt="" width="260" height="260" fetchpriority="high" /></span>
+        <span class="b-hero-foot">
+          <span class="b-hero-from"><span data-i18n="home.kfrom">Keychains from</span> <b class="price-from" data-cat="keychains"></b></span>
+          <span class="b-pill ink"><span data-i18n="home.shopNow">Shop now</span> →</span>
+        </span>
+      </a>
     </section>
 
+    <!-- seasonal banners: categories switched on in the admin, shown only between their dates -->
+    <section class="b-banners" id="seasonBanners" hidden></section>
+
     <div class="marquee" aria-hidden="true"><div class="marquee-track">
-      <span>Keychains</span><i>✦</i><span>Lithophanes</span><i>✦</i><span>Coasters</span><i>✦</i><span>Bookmarks</span><i>✦</i><span>Your STL</span><i>✦</i><span>Made in Cyprus</span><i>✦</i>
-      <span>Keychains</span><i>✦</i><span>Lithophanes</span><i>✦</i><span>Coasters</span><i>✦</i><span>Bookmarks</span><i>✦</i><span>Your STL</span><i>✦</i><span>Made in Cyprus</span><i>✦</i>
+      <span data-i18n="nav.keychains">Keychains</span><i>✦</i><span data-i18n="nav.lithophanes">Lithophanes</span><i>✦</i><span data-i18n="nav.coasters">Coasters</span><i>✦</i><span data-i18n="nav.bookmarks">Bookmarks</span><i>✦</i><span data-i18n="nav.fidget">Fidget toys</span><i>✦</i><span data-i18n="home.madeCy">Made in Cyprus</span><i>✦</i>
+      <span data-i18n="nav.keychains">Keychains</span><i>✦</i><span data-i18n="nav.lithophanes">Lithophanes</span><i>✦</i><span data-i18n="nav.coasters">Coasters</span><i>✦</i><span data-i18n="nav.bookmarks">Bookmarks</span><i>✦</i><span data-i18n="nav.fidget">Fidget toys</span><i>✦</i><span data-i18n="home.madeCy">Made in Cyprus</span><i>✦</i>
     </div></div>
 
-    <!-- ═════════ COLLECTIONS : one page per category ═════════ -->
-    <section class="collections" id="collections">
-      <div class="section-head">
-        <span class="eyebrow" data-i18n="home.eyebrow">Six collections</span>
-        <h2 class="display" data-i18n="home.title">Pick a chapter.</h2>
-        <p data-i18n="home.text">Every collection has its own page — scroll through it and watch the pieces come apart, layer by layer.</p>
+    <!-- ═════════ GIFT FINDER ═════════ -->
+    <section class="b-gifts">
+      <h2 class="b-h2" data-i18n="home.gift">Looking for a gift?</h2>
+      <div class="b-rail">
+        <a class="b-chip" href="/shop/?f=under10" data-i18n="gift.under10">Under €10</a>
+        <a class="b-chip" href="/shop/?f=name" data-i18n="gift.name">With their name</a>
+        <a class="b-chip" href="/shop/?f=photo" data-i18n="gift.photo">With your photo</a>
+        <a class="b-chip" href="/custom-stl/" data-i18n="gift.file">From your own file</a>
       </div>
-      <div class="col-grid">
-        <a class="col-card" href="/keychains/">
-          <i class="mono col-num">01</i><span class="col-ico" data-icon="cactus" aria-hidden="true"></span>
-          <b class="display col-name" data-i18n="nav.keychains">Keychains</b>
-          <p data-i18n="kc.s1.title">A tiny monument for your pocket.</p>
-          <span class="col-go mono"><span data-i18n="home.explore">Explore</span> <i>→</i></span>
-        </a>
-        <a class="col-card" href="/lithophanes/">
-          <i class="mono col-num">03</i><span class="col-ico" data-icon="litho" aria-hidden="true"></span>
-          <b class="display col-name" data-i18n="nav.lithophanes">Lithophanes</b>
-          <p data-i18n="li.s1.title">A photo, hidden inside plastic.</p>
-          <span class="col-go mono"><span data-i18n="home.explore">Explore</span> <i>→</i></span>
-        </a>
-        <a class="col-card" href="/coasters/">
-          <i class="mono col-num">04</i><span class="col-ico" data-icon="coaster" aria-hidden="true"></span>
-          <b class="display col-name" data-i18n="nav.coasters">Coasters</b>
-          <p data-i18n="co.s1.title">Under every glass, a little story.</p>
-          <span class="col-go mono"><span data-i18n="home.explore">Explore</span> <i>→</i></span>
-        </a>
-        <a class="col-card" href="/bookmarks/">
-          <i class="mono col-num">05</i><span class="col-ico" data-icon="bookmark" aria-hidden="true"></span>
-          <b class="display col-name" data-i18n="nav.bookmarks">Bookmarks</b>
-          <p data-i18n="bm.s1.title">Meet the bookmark that hangs on.</p>
-          <span class="col-go mono"><span data-i18n="home.explore">Explore</span> <i>→</i></span>
-        </a>
-        <a class="col-card" href="/fidget/">
-          <i class="mono col-num">06</i><span class="col-ico" data-icon="fidget" aria-hidden="true"></span>
-          <b class="display col-name" data-i18n="nav.fidget">Fidget toys</b>
-          <p data-i18n="fi.s1.title">Twist. Snap. Breathe.</p>
-          <span class="col-go mono"><span data-i18n="home.explore">Explore</span> <i>→</i></span>
-        </a>
-        <a class="col-card" href="/custom-stl/">
-          <i class="mono col-num">07</i><span class="col-ico" data-icon="stl" aria-hidden="true"></span>
-          <b class="display col-name" data-i18n="nav.stl">Custom STL</b>
-          <p data-i18n="stl.s1.title">Have a file? We'll print it.</p>
-          <span class="col-go mono"><span data-i18n="home.explore">Explore</span> <i>→</i></span>
-        </a>
+    </section>
+
+    <!-- ═════════ CATEGORIES (order + visibility come from the admin) ═════════ -->
+    <section class="b-cats" id="collections">
+      <h2 class="b-h1" data-i18n="home.cats">Shop by category</h2>
+      <div class="b-cat-grid" id="catGrid"></div>
+    </section>
+
+    <!-- ═════════ PERSONALISER : the tag wiggles as you type ═════════ -->
+    <section class="b-pers" id="personaliser" hidden>
+      <div class="b-pers-card">
+        <h2 class="b-pers-title" data-i18n="home.persT">Put a name on it.</h2>
+        <p data-i18n="home.persD">Type a name — this is how it will be printed.</p>
+        <div class="b-tag-stage" aria-hidden="true"><span class="b-tag" id="persTag">NAME</span></div>
+        <label class="b-field"><span data-i18n="home.nameLabel">Name (up to 10 letters)</span>
+          <input id="persInput" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        </label>
+        <button class="btn ink b-block" id="persAdd"><span data-i18n="home.make">Make mine</span> · <b id="persPrice"></b></button>
       </div>
+    </section>
+
+    <!-- ═════════ HOW IT'S MADE : a link into the 3D chapters ═════════ -->
+    <section class="b-story">
+      <a class="b-story-card" href="/keychains/">
+        <span class="eyebrow" data-i18n="home.storyEy">How it's made</span>
+        <b class="b-h1" data-i18n="home.storyT">Watch them come apart, layer by layer.</b>
+        <span class="b-pill gold"><span data-i18n="home.storyGo">See it in 3D</span> →</span>
+      </a>
     </section>
 
     <!-- ═════════ PRINT STUDIO ═════════ -->
