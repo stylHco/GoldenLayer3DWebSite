@@ -80,30 +80,80 @@ menuBtn.addEventListener('click', () => { setMenu(!menu.classList.contains('open
 $$('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false), { capture: true }));
 addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
-// ───────────────── header: theme, language, sound ─────────────────
-$$<HTMLButtonElement>('[data-lang]').forEach(b => b.addEventListener('click', () => { setLang(b.dataset.lang as Lang); Sound.click(); ScrollTrigger.refresh(); }));
-const soundBtn = $<HTMLButtonElement>('#soundBtn');
-soundBtn.setAttribute('aria-pressed', String(Sound.enabled));
-soundBtn.addEventListener('click', () => { Sound.setEnabled(!Sound.enabled); soundBtn.setAttribute('aria-pressed', String(Sound.enabled)); });
+// ───────────────── header: language + theme dropdowns, sound ─────────────────
+type ThemePref = 'light' | 'dark' | 'system';
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+let themePref: ThemePref = 'system';
+try { themePref = (localStorage.getItem('gl-theme') as ThemePref) || 'system'; } catch { /* ignore */ }
+if (!['light', 'dark', 'system'].includes(themePref)) themePref = 'system';
+const resolvedTheme = () => themePref === 'system' ? (darkMQ.matches ? 'dark' : 'light') : themePref;
 
-$('#themeBtn').addEventListener('click', e => {
-  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+function showThemePref() {
+  $$('[data-pref="theme"] .pref-now').forEach(el => { el.hidden = el.dataset.now !== themePref; });
+  $$('[data-theme-pick]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.themePick === themePref)));
+}
+/** paints the theme; from a click it grows as a circle out of the pointer */
+function paintTheme(origin?: { x: number; y: number }) {
+  const next = resolvedTheme();
+  if (document.documentElement.dataset.theme === next) return;
   const apply = () => {
     document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('gl-theme', next); } catch { /* ignore */ }
-    $('meta[name="theme-color"]').setAttribute('content', next === 'dark' ? '#0b0b0c' : '#f6f2e9');
+    $('meta[name="theme-color"]').setAttribute('content', next === 'dark' ? '#141210' : '#f6f2e9');
   };
   Sound.themeFlip();
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void> } };
-  if (!doc.startViewTransition || REDUCED) { apply(); return; }
-  // a circular wipe that grows out of the button
-  const x = (e as MouseEvent).clientX, y = (e as MouseEvent).clientY;
+  if (!origin || !doc.startViewTransition || REDUCED) { apply(); return; }
+  const { x, y } = origin;
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   doc.startViewTransition(apply).ready.then(() => {
     document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
       { duration: 750, easing: 'cubic-bezier(.22,1,.36,1)', pseudoElement: '::view-transition-new(root)' });
   });
+}
+darkMQ.addEventListener('change', () => { if (themePref === 'system') paintTheme(); });
+showThemePref();
+
+// the two dropdowns: open/close, arrow keys, Esc, outside click
+const prefs = $$('.pref');
+const closePrefs = (except?: HTMLElement) => prefs.forEach(p => {
+  if (p === except) return;
+  $('.pref-menu', p).hidden = true;
+  $('.pref-btn', p).setAttribute('aria-expanded', 'false');
 });
+prefs.forEach(p => {
+  const btn = $<HTMLButtonElement>('.pref-btn', p), list = $('.pref-menu', p);
+  const items = () => $$<HTMLButtonElement>('[role="menuitemradio"]', list);
+  btn.addEventListener('click', () => {
+    const open = list.hidden;
+    closePrefs(p);
+    list.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+    if (open) (items().find(i => i.getAttribute('aria-checked') === 'true') ?? items()[0]).focus({ preventScroll: true });
+    Sound.click();
+  });
+  list.addEventListener('keydown', e => {
+    const all = items(), i = all.indexOf(document.activeElement as HTMLButtonElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); all[(i + (e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length].focus(); }
+    if (e.key === 'Escape' || e.key === 'Tab') { closePrefs(); if (e.key === 'Escape') btn.focus(); }
+  });
+});
+document.addEventListener('click', e => { if (!(e.target as Element).closest('.pref')) closePrefs(); });
+
+$$<HTMLButtonElement>('[data-lang]').forEach(b => b.addEventListener('click', () => {
+  setLang(b.dataset.lang as Lang); Sound.click(); closePrefs(); ScrollTrigger.refresh();
+}));
+$$<HTMLButtonElement>('[data-theme-pick]').forEach(b => b.addEventListener('click', e => {
+  themePref = b.dataset.themePick as ThemePref;
+  try { localStorage.setItem('gl-theme', themePref); } catch { /* ignore */ }
+  showThemePref(); closePrefs();
+  const r = $('[data-pref="theme"] .pref-btn').getBoundingClientRect();
+  const m = e as MouseEvent;
+  paintTheme(m.detail ? { x: m.clientX, y: m.clientY } : { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+}));
+
+const soundBtns = $$<HTMLButtonElement>('.sound-toggle');
+const showSound = () => soundBtns.forEach(b => b.setAttribute('aria-pressed', String(Sound.enabled)));
+soundBtns.forEach(b => b.addEventListener('click', () => { Sound.setEnabled(!Sound.enabled); showSound(); }));
+showSound();
 
 let lastY = 0;
 lenis.on('scroll', ({ scroll }: { scroll: number }) => {
@@ -132,6 +182,8 @@ pricesP.then(list => {
   $$('.ig-handle').forEach(el => { el.textContent = instagramLabel(s.instagram); });
   $$<HTMLAnchorElement>('.mail-link').forEach(a => { a.href = `mailto:${s.email}`; });
   $$('.mail-addr').forEach(el => { el.textContent = s.email; });
+  const wa = s.whatsapp.replace(/[^0-9]/g, '');
+  $$<HTMLAnchorElement>('.wa-link').forEach(a => { a.hidden = !wa; if (wa) a.href = `https://wa.me/${wa}`; });
   initCart(list);
   initShop(list);
 });

@@ -1,17 +1,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta property="og:title" content="GoldenLayer · Designed in layers. Made to last." />
   <meta property="og:image" content="/brand/og-image.png" />
-  <meta name="theme-color" content="#0b0b0c" />
+  <meta name="theme-color" content="#f6f2e9" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap&subset=greek,cyrillic" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap&subset=greek,cyrillic" rel="stylesheet" />
   <script>
     // before paint (no flash): theme, and skip the printer loader after the first page of a visit
     try {
-      const t = localStorage.getItem('gl-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      // gl-theme: 'light' | 'dark' | 'system' (default) — system follows the phone
+      const pref = localStorage.getItem('gl-theme') || 'system';
+      const t = pref === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : pref;
       document.documentElement.dataset.theme = t;
+      document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#141210' : '#f6f2e9';
       if (sessionStorage.getItem('gl-visited')) document.documentElement.classList.add('quick');
     } catch (e) {}
   </script>
   <link rel="stylesheet" href="/src/styles/main.css" />
+  <link rel="stylesheet" href="/src/styles/b.css" />

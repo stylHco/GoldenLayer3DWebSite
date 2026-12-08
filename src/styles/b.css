@@ -1,0 +1,96 @@
+/* ═════════════════ Design B "Daylight Studio" ═════════════════
+   Loaded after main.css: friendly bold type, soft cards, 44px+ touch targets.
+   The animations in main.css (loader, 3D chapters, sun, page transitions) are untouched. */
+
+/* ── type ── */
+.display, .brand-name, .footer-brand b, .menu-links a, .loader-count, .hero-stats b, .cart-head h3, .ci-price, .cart-total b, .marquee-track {
+  font-family: var(--serif); font-weight: 800; letter-spacing: -.03em;
+}
+.display em { font-style: normal; color: var(--gold); }
+.eyebrow { font: 800 12px/1 var(--sans); letter-spacing: .08em; color: var(--gold); }
+.lead { color: var(--fg-2); }
+
+/* ── buttons: ink pill + gold pill ── */
+.btn { min-height: 50px; font-weight: 700; border-color: var(--line); }
+.btn.gold { --bg-b: var(--accent); color: var(--ink); box-shadow: 0 8px 22px rgba(226, 180, 95, .35); }
+.btn.ink { --bg-b: var(--btn); color: var(--btn-fg); border-color: transparent; }
+.btn.ghost { background: var(--card); }
+.text-link { color: var(--gold); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ── header ── */
+.site-header { padding: 10px max(12px, var(--gutter)); }
+.site-header.scrolled { background: var(--glass); }
+.brand-name { font-size: 20px; }
+.brand-name b { font-weight: 800; color: inherit; }
+.brand img { width: 34px; height: 34px; }
+.nav a { font-weight: 600; }
+.header-tools { gap: 6px; }
+.icon-btn { width: 44px; height: 44px; border: 0; background: var(--soft); }
+.cart-btn { width: 48px; height: 44px; border-radius: 999px; background: var(--btn); color: var(--btn-fg); box-shadow: none; }
+.cart-count { background: var(--accent); color: var(--ink); }
+.menu-btn { background: var(--soft); }
+
+/* the language (flag) and theme dropdowns */
+.pref { position: relative; }
+.pref-btn { height: 44px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--soft); color: var(--fg); display: flex; align-items: center; gap: 5px; transition: transform .3s var(--spring); }
+.pref-btn:active { transform: scale(.94); }
+.pref-now { display: flex; }
+.pref-now[hidden] { display: none; }
+.flag { width: 22px; height: 15px; border-radius: 3px; flex: none; }
+.flag.ru { box-shadow: 0 0 0 1px rgba(0, 0, 0, .12); }
+.ti { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.caret { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; transition: transform .25s var(--ease); }
+.pref-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
+.pref-menu { position: absolute; right: 0; top: 52px; z-index: 50; width: 200px; padding: 6px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); display: flex; flex-direction: column; transform-origin: top right; animation: prefIn .2s var(--spring) both; }
+.pref-menu[hidden] { display: none; }
+@keyframes prefIn { from { opacity: 0; transform: translateY(-6px) scale(.95); } }
+.pref-menu button { height: 46px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: var(--fg); font: 600 15px var(--sans); display: flex; align-items: center; gap: 10px; text-align: left; }
+.pref-menu button span { flex: 1; }
+.pref-menu button:hover, .pref-menu button:focus-visible { background: var(--soft); outline: none; }
+.pref-menu .tick { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.pref-menu [aria-checked="true"] .tick { visibility: visible; }
+
+/* phone menu */
+.menu { background: var(--bg); }
+.menu-links a { font-size: clamp(30px, 8vw, 46px); }
+.menu-links a i { font: 800 12px/1 var(--sans); }
+
+/* ── footer ── */
+.footer { padding: 48px var(--gutter) calc(40px + env(safe-area-inset-bottom)); gap: 28px; background: var(--bg); }
+.footer-brand b { font-size: 24px; }
+.footer-brand p { font-size: 13px; letter-spacing: 0; text-transform: none; }
+.footer-cols { grid-template-columns: 1fr 2fr; gap: 24px; }
+.footer h4 { font: 800 13px/1 var(--sans); letter-spacing: .04em; color: var(--fg); margin: 0 0 14px; }
+.footer-cols a { color: var(--fg-2); padding: 4px 0; margin: 0; min-height: 32px; display: flex; align-items: center; word-break: normal; overflow-wrap: anywhere; }
+.footer-explore { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; }
+.footer-terms { padding: 20px; border-radius: 22px; background: var(--soft); display: grid; gap: 10px; max-width: 900px; }
+.footer-terms h4 { margin: 0; }
+.footer-terms p { font-size: 13.5px; }
+.footer-copy { font: 500 12px var(--sans); letter-spacing: 0; }
+
+/* ── cart drawer: a sheet from the bottom on phones ── */
+.cart { background: var(--bg); }
+.ci-icon { background: var(--soft); color: var(--fg); }
+.cart-total b { color: var(--fg); }
+.qty button { width: 40px; height: 40px; }
+
+/* ── loader + marquee in the B palette ── */
+.marquee { background: var(--accent); color: var(--ink); border: 0; transform: rotate(-2deg); margin: 20px -10px 0; padding: 12px 0; }
+.marquee-track { font-size: clamp(22px, 3vw, 34px); }
+.marquee-track i { color: var(--ink); }
+
+@media (max-width: 960px) {
+  .footer-cols { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .brand-name { display: inline; font-size: 18px; }
+  #soundBtn { display: none; }                 /* sound stays available in the phone menu */
+  .icon-btn { width: 44px; height: 44px; }
+  .site-header { gap: 8px; }
+}
+@media (max-width: 400px) {
+  .brand-name { display: none; }
+}
+.sound-toggle.btn[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
+.cart:not(.open) { box-shadow: none; }

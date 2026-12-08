@@ -46,8 +46,7 @@ const en = {
   'cart.empty': 'Your cart is empty — the printer is waiting.',
   'cart.copied': 'Order copied! Paste it into the Instagram message.', 'cart.mailOpened': 'Your e-mail app opened with the order.',
   'cart.remove': 'Remove', 'cart.photoNote': 'Photo: send via Instagram / e-mail', 'cart.needText': 'Type a name first ✍️',
-  'label.base': 'Black base & outlines', 'label.inlay': 'Green body', 'label.letters': 'Face & details', 'label.ring': 'Jump rings & chain', 'label.split': 'Flat split ring', 'label.led': 'LED light', 'label.back': 'Back cover', 'label.stand': 'Fold-out stand',
-  'theme.light': 'Light theme', 'theme.dark': 'Dark theme',
+  'label.base': 'Black base & outlines', 'label.inlay': 'Green body', 'label.letters': 'Face & details', 'label.ring': 'Jump rings & chain', 'label.split': 'Flat split ring', 'label.led': 'LED light', 'label.back': 'Back cover', 'label.stand': 'Fold-out stand', 'theme.dark': 'Dark theme',
   'nav.coasters': 'Coasters',
   'nav.stl': 'Custom STL',
   'nav.shop': 'Shop',
@@ -163,7 +162,16 @@ const en = {
   'label.fCover': 'Snap-fit cover',
   'label.fPattern': 'Biscuit pattern',
   'sun.hot': 'Too hot…',
-  'sun.cool': 'Ahh, perfect.'
+  'sun.cool': 'Ahh, perfect.',
+  'theme.label': 'Theme',
+  'lang.label': 'Language',
+  'footer.whatsapp': 'WhatsApp',
+  'footer.priceNote': 'Prices in euro. Every piece is printed to order in Cyprus; we confirm the final price, delivery and production time before you pay.',
+  'footer.tagline': 'Designed in layers. Made to last.',
+  'theme.mLight': 'Light',
+  'theme.mDark': 'Dark',
+  'theme.mSystem': 'System',
+  'menu.sound': 'Sound'
 };
 type Dict = Record<keyof typeof en, string>;
 
@@ -211,8 +219,7 @@ const el: Dict = {
   'cart.empty': 'Το καλάθι σας είναι άδειο — ο εκτυπωτής περιμένει.',
   'cart.copied': 'Η παραγγελία αντιγράφηκε! Επικολλήστε τη στο μήνυμα στο Instagram.', 'cart.mailOpened': 'Το e-mail σας άνοιξε με την παραγγελία.',
   'cart.remove': 'Αφαίρεση', 'cart.photoNote': 'Φωτογραφία: στείλτε τη μέσω Instagram / e-mail', 'cart.needText': 'Γράψτε πρώτα ένα όνομα ✍️',
-  'label.base': 'Μαύρη βάση & περιγράμματα', 'label.inlay': 'Πράσινο σώμα', 'label.letters': 'Πρόσωπο & λεπτομέρειες', 'label.ring': 'Κρικάκια & αλυσίδα', 'label.split': 'Επίπεδος κρίκος', 'label.led': 'Φως LED', 'label.back': 'Πίσω κάλυμμα', 'label.stand': 'Στήριγμα',
-  'theme.light': 'Φωτεινό θέμα', 'theme.dark': 'Σκούρο θέμα',
+  'label.base': 'Μαύρη βάση & περιγράμματα', 'label.inlay': 'Πράσινο σώμα', 'label.letters': 'Πρόσωπο & λεπτομέρειες', 'label.ring': 'Κρικάκια & αλυσίδα', 'label.split': 'Επίπεδος κρίκος', 'label.led': 'Φως LED', 'label.back': 'Πίσω κάλυμμα', 'label.stand': 'Στήριγμα', 'theme.dark': 'Σκούρο θέμα',
   'nav.coasters': 'Σουβέρ',
   'nav.stl': 'Δικό σας STL',
   'nav.shop': 'Κατάστημα',
@@ -328,7 +335,16 @@ const el: Dict = {
   'label.fCover': 'Καπάκι που κουμπώνει',
   'label.fPattern': 'Σχέδιο μπισκότου',
   'sun.hot': 'Πολλή ζέστη…',
-  'sun.cool': 'Αχ, τέλεια.'
+  'sun.cool': 'Αχ, τέλεια.',
+  'theme.label': 'Θέμα',
+  'lang.label': 'Γλώσσα',
+  'footer.whatsapp': 'WhatsApp',
+  'footer.priceNote': 'Τιμές σε ευρώ. Κάθε κομμάτι τυπώνεται κατά παραγγελία στην Κύπρο· επιβεβαιώνουμε την τελική τιμή, την παράδοση και τον χρόνο κατασκευής πριν πληρώσετε.',
+  'footer.tagline': 'Σχεδιασμένο σε στρώσεις. Φτιαγμένο να διαρκεί.',
+  'theme.mLight': 'Φωτεινό',
+  'theme.mDark': 'Σκούρο',
+  'theme.mSystem': 'Όπως η συσκευή',
+  'menu.sound': 'Ήχος'
 };
 
 const ru: Dict = {
@@ -375,8 +391,7 @@ const ru: Dict = {
   'cart.empty': 'Корзина пуста — принтер ждёт.',
   'cart.copied': 'Заказ скопирован! Вставьте его в сообщение в Instagram.', 'cart.mailOpened': 'Почтовое приложение открыто с вашим заказом.',
   'cart.remove': 'Удалить', 'cart.photoNote': 'Фото: пришлите в Instagram / по e-mail', 'cart.needText': 'Сначала напишите имя ✍️',
-  'label.base': 'Чёрная основа и контуры', 'label.inlay': 'Зелёное тело', 'label.letters': 'Лицо и детали', 'label.ring': 'Колечки и цепочка', 'label.split': 'Плоское кольцо', 'label.led': 'LED-подсветка', 'label.back': 'Задняя крышка', 'label.stand': 'Откидная подставка',
-  'theme.light': 'Светлая тема', 'theme.dark': 'Тёмная тема',
+  'label.base': 'Чёрная основа и контуры', 'label.inlay': 'Зелёное тело', 'label.letters': 'Лицо и детали', 'label.ring': 'Колечки и цепочка', 'label.split': 'Плоское кольцо', 'label.led': 'LED-подсветка', 'label.back': 'Задняя крышка', 'label.stand': 'Откидная подставка', 'theme.dark': 'Тёмная тема',
   'nav.coasters': 'Подставки',
   'nav.stl': 'Ваш STL',
   'nav.shop': 'Магазин',
@@ -492,7 +507,16 @@ const ru: Dict = {
   'label.fCover': 'Крышка на защёлках',
   'label.fPattern': 'Узор печенья',
   'sun.hot': 'Жарко…',
-  'sun.cool': 'Ах, отлично.'
+  'sun.cool': 'Ах, отлично.',
+  'theme.label': 'Тема',
+  'lang.label': 'Язык',
+  'footer.whatsapp': 'WhatsApp',
+  'footer.priceNote': 'Цены в евро. Каждое изделие печатается под заказ на Кипре; мы подтверждаем итоговую цену, доставку и срок изготовления до оплаты.',
+  'footer.tagline': 'Создано слоями. Сделано на века.',
+  'theme.mLight': 'Светлая',
+  'theme.mDark': 'Тёмная',
+  'theme.mSystem': 'Как в системе',
+  'menu.sound': 'Звук'
 };
 
 const DICTS: Record<Lang, Dict> = { en, el, ru };
@@ -516,7 +540,19 @@ export function applyI18n(root: ParentNode = document) {
     const k = el.dataset.i18n as Key;
     if (k in en) el.textContent = t(k);
   });
-  document.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+  root.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach(el => {
+    const k = el.dataset.i18nAria as Key;
+    if (k in en) el.setAttribute('aria-label', t(k));
+  });
+  root.querySelectorAll<HTMLInputElement>('[data-i18n-ph]').forEach(el => {
+    const k = el.dataset.i18nPh as Key;
+    if (k in en) el.placeholder = t(k);
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-lang]').forEach(b => {
+    b.classList.toggle('on', b.dataset.lang === lang);
+    b.setAttribute('aria-checked', String(b.dataset.lang === lang));
+  });
+  document.querySelectorAll<HTMLElement>('[data-pref="lang"] .pref-now').forEach(el => { el.hidden = el.dataset.now !== lang; });
 }
 
 export function setLang(l: Lang) {

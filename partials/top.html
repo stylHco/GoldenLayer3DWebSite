@@ -33,16 +33,31 @@
       <a href="/contact/" data-i18n="nav.contact">Contact</a>
     </nav>
     <div class="header-tools">
-      <div class="lang" role="group" aria-label="Language">
-        <button data-lang="en" class="on">EN</button><button data-lang="el">ΕΛ</button><button data-lang="ru">RU</button>
+      <!-- language: flag button + menu -->
+      <div class="pref" data-pref="lang">
+        <button class="pref-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Language">
+          <span class="pref-now" data-now="en"><svg class="flag" viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="3"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg></span><span class="pref-now" data-now="el"><svg class="flag" viewBox="0 0 27 18" aria-hidden="true"><rect width="27" height="18" fill="#0D5EAF"/><path d="M0 3h27M0 7h27M0 11h27M0 15h27" stroke="#fff" stroke-width="2"/><rect width="10" height="10" fill="#0D5EAF"/><path d="M5 0v10M0 5h10" stroke="#fff" stroke-width="2"/></svg></span><span class="pref-now" data-now="ru"><svg class="flag ru" viewBox="0 0 9 6" aria-hidden="true"><rect width="9" height="2" fill="#fff"/><rect y="2" width="9" height="2" fill="#0039A6"/><rect y="4" width="9" height="2" fill="#D52B1E"/></svg></span><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="pref-menu" role="menu" aria-label="Language" hidden>
+          <button role="menuitemradio" aria-checked="false" data-lang="en"><svg class="flag" viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="3"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg><span>English</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+          <button role="menuitemradio" aria-checked="false" data-lang="el"><svg class="flag" viewBox="0 0 27 18" aria-hidden="true"><rect width="27" height="18" fill="#0D5EAF"/><path d="M0 3h27M0 7h27M0 11h27M0 15h27" stroke="#fff" stroke-width="2"/><rect width="10" height="10" fill="#0D5EAF"/><path d="M5 0v10M0 5h10" stroke="#fff" stroke-width="2"/></svg><span>Ελληνικά</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+          <button role="menuitemradio" aria-checked="false" data-lang="ru"><svg class="flag ru" viewBox="0 0 9 6" aria-hidden="true"><rect width="9" height="2" fill="#fff"/><rect y="2" width="9" height="2" fill="#0039A6"/><rect y="4" width="9" height="2" fill="#D52B1E"/></svg><span>Русский</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+        </div>
       </div>
-      <button class="icon-btn" id="soundBtn" aria-label="Sound" aria-pressed="true">
+      <!-- theme: light / dark / system -->
+      <div class="pref" data-pref="theme">
+        <button class="pref-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Theme" data-i18n-aria="theme.label">
+          <span class="pref-now" data-now="light"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></span><span class="pref-now" data-now="dark"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><span class="pref-now" data-now="system"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span><svg class="caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="pref-menu" role="menu" aria-label="Theme" hidden>
+          <button role="menuitemradio" aria-checked="false" data-theme-pick="light"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><span data-i18n="theme.mLight">Light</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+          <button role="menuitemradio" aria-checked="false" data-theme-pick="dark"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><span data-i18n="theme.mDark">Dark</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+          <button role="menuitemradio" aria-checked="false" data-theme-pick="system"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span data-i18n="theme.mSystem">System</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button>
+        </div>
+      </div>
+      <button class="icon-btn sound-toggle" id="soundBtn" aria-label="Sound" aria-pressed="true">
         <svg viewBox="0 0 24 24" class="snd-on"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
         <svg viewBox="0 0 24 24" class="snd-off"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6" fill="none"/></svg>
-      </button>
-      <button class="icon-btn" id="themeBtn" aria-label="Toggle light / dark theme">
-        <svg viewBox="0 0 24 24" class="ic-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" fill="none"/></svg>
-        <svg viewBox="0 0 24 24" class="ic-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
       </button>
       <button class="cart-btn" id="cartBtn" aria-label="Open cart">
         <svg viewBox="0 0 24 24"><path d="M5 7h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1" fill="none"/></svg>
@@ -65,8 +80,8 @@
       <a href="/contact/"><i>✉</i><span data-i18n="nav.contact">Contact</span></a>
     </nav>
     <div class="menu-foot">
-      <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="el">ΕΛ</button><button data-lang="ru">RU</button></div>
       <a class="text-link ig-link" target="_blank" rel="noopener" data-i18n="contact.orderIg">Order on Instagram →</a>
+      <button class="btn ghost sound-toggle" aria-pressed="true"><span data-i18n="menu.sound">Sound</span></button>
     </div>
   </div>
 

@@ -1,21 +1,22 @@
 /* ───────────────── tokens (from the GoldenLayer storefront) ───────────────── */
 :root {
-  --ink: #0b0b0c; --panel: #151516; --ivory: #f2efe7; --muted: #aaa69d;
-  --gold: #d7ad67; --gold-2: #f0cf8e; --gold-deep: #9c7434;
-  --bg: var(--ink); --bg-2: #111112; --fg: var(--ivory); --fg-2: var(--muted);
-  --line: rgba(255, 255, 255, .12); --glass: rgba(18, 18, 19, .72); --card: #141415;
-  --shadow: 0 30px 80px rgba(0, 0, 0, .45);
-  --serif: 'Instrument Serif', Georgia, serif; --sans: 'Inter', system-ui, sans-serif; --mono: 'Space Mono', ui-monospace, monospace;
+  /* design B "Daylight Studio": light is the default, dark follows the menu / the phone (data-theme is set in partials/head.html) */
+  --bg: #f6f2e9; --bg-2: #ece5d6; --soft: #ece5d6; --fg: #17140f; --fg-2: #5f584c;
+  --gold: #7a541a; --gold-2: #f0cf8e; --gold-deep: #9c7434; --accent: #e2b45f; --ink: #17140f;
+  --line: #e2d9c6; --glass: rgba(246, 242, 233, .9); --card: #fffdf8; --pink: #f3d9d6;
+  --btn: #17140f; --btn-fg: #f6f2e9;
+  --shadow: 0 18px 40px rgba(23, 20, 15, .14);
+  --serif: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif; --sans: 'Inter', system-ui, sans-serif; --mono: 'Space Mono', ui-monospace, monospace;
   --ease: cubic-bezier(.22, 1, .36, 1); --spring: cubic-bezier(.34, 1.56, .64, 1);
   --gutter: clamp(16px, 4vw, 56px);
-  color-scheme: dark;
-}
-:root[data-theme="light"] {
-  --bg: #f6f2e9; --bg-2: #efe9dc; --fg: #17140f; --fg-2: #6b6457;
-  --gold: #b48433; --gold-2: #8f6421; --gold-deep: #7a561c;
-  --line: rgba(23, 20, 15, .14); --glass: rgba(250, 247, 240, .78); --card: #fffdf8;
-  --shadow: 0 30px 70px rgba(80, 60, 20, .16);
   color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #141210; --bg-2: #1b1815; --soft: #2a2622; --fg: #f6f2e9; --fg-2: #b5ac9c;
+  --gold: #e2b45f; --line: #36312a; --glass: rgba(20, 18, 16, .9); --card: #1f1c18; --pink: #3a2a2a;
+  --btn: #f6f2e9; --btn-fg: #17140f;
+  --shadow: 0 24px 60px rgba(0, 0, 0, .45);
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
