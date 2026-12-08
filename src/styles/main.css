@@ -391,6 +391,57 @@ body.lights-on .chapter-litho { background: radial-gradient(60vw 60vh at 70% 50%
 .toast { position: fixed; z-index: 95; left: 50%; bottom: 26px; transform: translate(-50%, calc(100% + 60px)); visibility: hidden; padding: 14px 20px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 14px; box-shadow: var(--shadow); transition: transform .6s var(--spring); white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
 .toast.show { transform: translate(-50%, 0); visibility: visible; }
 
+/* ───────────────── multi-page: loader once per visit ───────────────── */
+.quick .loader { display: none; }
+
+/* ───────────────── home: the collections grid ───────────────── */
+.collections { position: relative; z-index: 2; padding: 140px var(--gutter); background: var(--bg); }
+.col-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.col-card { position: relative; display: grid; grid-template-rows: auto 1fr auto auto; gap: 12px; min-height: 320px; padding: 30px; border-radius: 28px; border: 1px solid var(--line); background: var(--card); text-decoration: none; overflow: hidden; isolation: isolate; transition: border-color .4s; }
+.col-card::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(215, 173, 103, .2), transparent 65%); opacity: 0; transition: opacity .5s; }
+/* hover "prints" the card: gold layer lines rise from the bed */
+.col-card::after { content: ''; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(0deg, rgba(215, 173, 103, .13) 0 1px, transparent 1px 7px); clip-path: inset(100% 0 0 0); transition: clip-path 1.1s var(--ease); }
+.col-card:hover, .col-card:focus-visible { border-color: var(--gold); }
+.col-card:hover::before, .col-card:focus-visible::before { opacity: 1; }
+.col-card:hover::after, .col-card:focus-visible::after { clip-path: inset(0 0 0 0); }
+.col-num { font-size: 12px; font-style: normal; letter-spacing: .2em; color: var(--gold); }
+.col-ico { position: absolute; top: 24px; right: 24px; width: 68px; height: 68px; color: var(--gold); transition: transform .7s var(--spring); }
+.col-ico svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.col-card:hover .col-ico { transform: rotate(-12deg) scale(1.15) translateY(-4px); }
+.col-name { font-size: clamp(36px, 3.4vw, 54px); margin: 0; align-self: end; }
+.col-card p { margin: 0; color: var(--fg-2); }
+.col-go { display: inline-flex; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-top: 8px; }
+.col-go i { font-style: normal; transition: transform .5s var(--spring); }
+.col-card:hover .col-go i { transform: translateX(8px); }
+
+/* ───────────────── category pages: link to the next chapter ───────────────── */
+.next-chapter { position: relative; z-index: 2; padding: 40px var(--gutter) 120px; background: var(--bg); }
+.nc-link { position: relative; display: grid; gap: 6px; padding: clamp(36px, 6vw, 84px); border-radius: 32px; border: 1px solid var(--line); background: var(--card); text-decoration: none; overflow: hidden; isolation: isolate; transition: color .5s var(--ease), border-color .5s; }
+.nc-link::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(120deg, var(--gold-2), var(--gold) 45%, var(--gold-deep)); transform: scaleX(0); transform-origin: left; transition: transform .8s var(--ease); }
+.nc-link:hover, .nc-link:focus-visible { color: #17120a; border-color: transparent; }
+.nc-link:hover::before, .nc-link:focus-visible::before { transform: scaleX(1); }
+.nc-link .eyebrow { margin: 0; transition: color .5s; }
+.nc-link:hover .eyebrow, .nc-link:focus-visible .eyebrow { color: #17120a; }
+.nc-title { display: flex; align-items: center; gap: .3em; font-size: clamp(52px, 9vw, 150px); margin: 0; }
+.nc-title i { font-style: normal; font-family: var(--sans); font-size: .5em; transition: transform .6s var(--spring); }
+.nc-link:hover .nc-title i { transform: translateX(.35em); }
+.nc-icon { position: absolute; right: clamp(20px, 5vw, 70px); top: 50%; width: clamp(90px, 16vw, 220px); aspect-ratio: 1; translate: 0 -50%; opacity: .22; transition: transform .9s var(--spring), opacity .5s; }
+.nc-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
+.nc-link:hover .nc-icon { transform: rotate(-14deg) scale(1.1); opacity: .5; }
+
+/* ───────────────── 404 ───────────────── */
+.not-found { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; display: grid; align-content: center; padding: 120px var(--gutter); }
+.not-found h1 { font-size: clamp(52px, 7.6vw, 132px); margin-bottom: 26px; max-width: 12ch; }
+
+/* ───────────────── page → page: the new page prints in from the bed up ───────────────── */
+@view-transition { navigation: auto; types: page; }
+html:active-view-transition-type(page) .site-header { view-transition-name: site-header; }
+html:active-view-transition-type(page)::view-transition-old(root) { animation: gl-page-out .45s var(--ease) both; }
+html:active-view-transition-type(page)::view-transition-new(root) { animation: gl-page-in .8s var(--ease) both; }
+@keyframes gl-page-out { to { opacity: 0; transform: translateY(-36px) scale(.985); filter: blur(6px); } }
+@keyframes gl-page-in { from { opacity: 0; transform: translateY(50px); clip-path: inset(100% 0 0 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
 /* theme switch wipe */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
@@ -403,6 +454,8 @@ body.lights-on .chapter-litho { background: radial-gradient(60vw 60vh at 70% 50%
   .step { text-shadow: 0 1px 18px var(--bg), 0 0 40px var(--bg); }
   .step-tall { padding-top: 40vh; }
   .sun { grid-template-columns: 1fr; }
+  .col-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collections { padding-block: 100px; }
   .footer-cols { grid-template-columns: 1fr 1fr; }
   .footer-terms { grid-column: 1 / -1; }
   .litho-dock { left: 10px; right: 10px; bottom: 10px; justify-content: center; }
@@ -422,6 +475,12 @@ body.lights-on .chapter-litho { background: radial-gradient(60vw 60vh at 70% 50%
   .lang button { padding: 7px 6px; }
   .hero-stats { gap: 22px; }
   .care { grid-template-columns: 1fr; }
+  .col-grid { grid-template-columns: 1fr; gap: 12px; }
+  .col-card { min-height: 0; padding: 24px; gap: 8px; }
+  .col-ico { width: 52px; height: 52px; top: 20px; right: 20px; }
+  .col-name { margin-top: 28px; }
+  .nc-link { padding: 32px 24px; }
+  .nc-icon { display: none; }
   .thermo .tick span { display: none; }
   .callout { font-size: 9px; }
   .dock-btn, .seg button { padding: 8px 10px; font-size: 12px; }

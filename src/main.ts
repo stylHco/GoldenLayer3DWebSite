@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { applyI18n, setLang, onLang, t, type Lang } from './i18n';
-import { loadPrices } from './pricing';
+import { loadPrices, ICONS } from './pricing';
 import { instagramUrl, instagramLabel } from './config';
 import { initCart, addToCart } from './ui/cart';
 import { initShop } from './ui/shop';
@@ -13,14 +13,32 @@ gsap.registerPlugin(ScrollTrigger);
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAGE = document.body.dataset.page ?? 'home';
+// the printer loader plays once per visit; later pages appear straight away (with a page transition)
+const QUICK = document.documentElement.classList.contains('quick');
+try { sessionStorage.setItem('gl-visited', '1'); } catch { /* ignore */ }
 
-document.body.classList.add('loading');
+// links shared before the site had separate pages (/#coasters …) still land on the right page
+const OLD: Record<string, string> = { keychains: 'keychains', 'custom-keychains': 'keychains', lithophanes: 'lithophanes', coasters: 'coasters', bookmarks: 'bookmarks', fidget: 'fidget', 'custom-stl': 'custom-stl', shop: 'shop' };
+const oldHash = location.hash.slice(1);
+if (PAGE === 'home' && OLD[oldHash]) location.replace(`${import.meta.env.BASE_URL}${OLD[oldHash]}/`);
+
+if (!QUICK) document.body.classList.add('loading');
 $('#year').textContent = String(new Date().getFullYear());
 applyI18n();
+$$('[data-icon]').forEach(el => { el.innerHTML = ICONS[el.dataset.icon!] ?? ''; });
+
+// the current page is highlighted in the header and the phone menu
+const here = location.pathname.replace(/index\.html$/, '');
+$$<HTMLAnchorElement>('.nav a, .menu-links a').forEach(a => {
+  const on = new URL(a.href).pathname === here;
+  a.classList.toggle('active', on);
+  if (on) a.setAttribute('aria-current', 'page');
+});
 
 // ───────────────── smooth scrolling (Lenis, like the Dino Museum) ─────────────────
 const lenis = new Lenis({ lerp: .085, wheelMultiplier: .9, smoothWheel: !REDUCED });
-lenis.stop();
+if (!QUICK) lenis.stop();
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add(time => lenis.raf(time * 1000));
 gsap.ticker.lagSmoothing(0);
@@ -32,8 +50,10 @@ $$<HTMLAnchorElement>('a[href^="#"]').forEach(a => a.addEventListener('click', e
 
 // ───────────────── loader: the little printer ─────────────────
 const loader = { p: 0, target: 0 };
+if (QUICK) $('#loader').classList.add('done');
 const p2Print = $('.p2-print'), p2Gantry = $('#p2Gantry'), p2Head = $('#p2Head');
 const loaderTick = () => {
+  if (QUICK) return;
   loader.p += (loader.target - loader.p) * .08;
   const p = loader.p, layer = Math.round(p * 240);
   p2Print.style.clipPath = `inset(${100 - p * 100}% 0 0 0)`;
@@ -43,7 +63,7 @@ const loaderTick = () => {
   $('#loaderLayer').textContent = `${t('loader.layer')} ${layer} / 240`;
 };
 gsap.ticker.add(loaderTick);
-const minTime = new Promise(r => setTimeout(r, REDUCED ? 300 : 2200));
+const minTime = new Promise(r => setTimeout(r, QUICK ? 0 : REDUCED ? 300 : 2200));
 let tasks = 0, doneTasks = 0;
 const track = <T>(p: Promise<T>) => { tasks++; return p.finally(() => { doneTasks++; loader.target = Math.min(.95, doneTasks / tasks); }); };
 gsap.to(loader, { target: .35, duration: 1.6, ease: 'power1.out' });
@@ -57,7 +77,7 @@ const setMenu = (open: boolean) => {
   $('#header').classList.remove('hide');
 };
 menuBtn.addEventListener('click', () => { setMenu(!menu.classList.contains('open')); Sound.click(); });
-$$('#menu a[href^="#"]').forEach(a => a.addEventListener('click', () => setMenu(false), { capture: true }));
+$$('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false), { capture: true }));
 addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 
 // ───────────────── header: theme, language, sound ─────────────────
@@ -124,7 +144,8 @@ $$<HTMLButtonElement>('.add-btn').forEach(b => b.addEventListener('click', async
 }));
 
 // ───────────────── 3D: loaded lazily so the page paints instantly ─────────────────
-const threeP = track(import('./scenes').then(m => m.initScenes(lenis)));
+const needs3D = !!$('[data-chapter]') || !!$('#viewer');
+const threeP = needs3D ? track(import('./scenes').then(m => m.initScenes(lenis))) : Promise.resolve();
 
 // ───────────────── step text reveal (Apple-style fade/slide on scroll) ─────────────────
 $$('.step').forEach(step => {
@@ -136,20 +157,16 @@ $$('.step').forEach(step => {
     .to(kids, { y: -60, opacity: 0, stagger: .04, duration: .3, ease: 'power2.in' });
 });
 
-// nav highlight
-['keychains', 'lithophanes', 'coasters', 'bookmarks', 'fidget', 'custom-stl', 'shop', 'contact'].forEach(id => {
-  ScrollTrigger.create({ trigger: '#' + id, start: 'top 50%', end: 'bottom 50%', onToggle: s => $(`.nav a[href="#${id}"]`)?.classList.toggle('active', s.isActive) });
-});
 
 // ───────────────── care note: the sun rises, Spikey sweats and starts to melt… then the parasol opens and he cools down, happy ─────────────────
 const thermo = { v: 22 };
 const setT = () => { $('#thermoVal').textContent = Math.round(thermo.v) + '°'; };
 const HOT_GREEN = '#b9c23a', GREEN = '#5abd3c';
-gsap.set('.sp-drips path', { scaleY: 0, transformOrigin: '50% 0%' });
-gsap.set('.parasol .canopy', { scaleX: .06, scaleY: .5, transformOrigin: '50% 8%' });
-if (REDUCED) {
+if (!$('.sun-scene')) { /* no care note on this page */ } else if (REDUCED) {
   gsap.set('.parasol .canopy', { scaleX: 1, scaleY: 1 }); gsap.set(['.shade', '.sp-shades', '.sp-cool'], { opacity: 1, scale: 1 });
 } else {
+  gsap.set('.sp-drips path', { scaleY: 0, transformOrigin: '50% 0%' });
+  gsap.set('.parasol .canopy', { scaleX: .06, scaleY: .5, transformOrigin: '50% 8%' });
   gsap.timeline({ scrollTrigger: { trigger: '.sun-scene', start: 'top 90%', end: 'bottom 55%', scrub: 1 } })
     // 1 · it gets hot
     .fromTo('.sun-ball', { top: '78%' }, { top: '6%', duration: .45, ease: 'none' }, 0)
@@ -186,14 +203,37 @@ if (REDUCED) {
     .to('.sp-cool', { opacity: 1, scale: 1, duration: .06, ease: 'back.out(2)' }, .78)
     .fromTo('.sparkle', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, stagger: .04, duration: .08, ease: 'back.out(3)' }, .82);
 }
-if (!REDUCED) {
+const reveal = (sel: string, trigger: string, vars: gsap.TweenVars, start = 'top 80%') => {
+  if (REDUCED || !$(sel) || !$(trigger)) return;
+  gsap.from(sel, { ...vars, scrollTrigger: { trigger, start } });
+};
+reveal('.col-card', '.col-grid', { y: 90, opacity: 0, rotateX: -18, transformPerspective: 900, stagger: .08, duration: 1.1, ease: 'expo.out' }, 'top 85%');
+reveal('.collections .section-head > *', '.collections', { y: 40, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out' }, 'top 75%');
+reveal('.nc-link > :not(.nc-icon)', '.next-chapter', { y: 60, opacity: 0, stagger: .08, duration: 1.1, ease: 'expo.out' }, 'top 85%');
+reveal('.not-found > *', '.not-found', { y: 40, opacity: 0, stagger: .1, duration: 1.1, ease: 'expo.out' }, 'top bottom');
+if (!REDUCED && $('.sun-copy')) {
   gsap.from('.sun-copy > *', { y: 50, opacity: 0, stagger: .1, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.sun-copy', start: 'top 75%' } });
+}
+if (!REDUCED && $('.contact-cards')) {
   gsap.from('.contact-card', { y: 80, opacity: 0, rotate: 3, stagger: .12, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.contact-cards', start: 'top 85%' } });
-  gsap.from('#shop .section-head > *, #catTabs', { y: 40, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#shop', start: 'top 75%' } });
-  gsap.from('.viewer', { scale: .9, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.shop-body', start: 'top 85%' } });
-  gsap.from('.care-col li', { x: -20, opacity: 0, stagger: .06, duration: .7, ease: 'expo.out', scrollTrigger: { trigger: '.care', start: 'top 85%' } });
   gsap.from('#contact .section-head > *', { y: 40, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#contact', start: 'top 75%' } });
 }
+if (!REDUCED && $('#shop')) {
+  gsap.from('#shop .section-head > *, #catTabs', { y: 40, opacity: 0, stagger: .08, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#shop', start: 'top 75%' } });
+  gsap.from('.viewer', { scale: .9, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.shop-body', start: 'top 85%' } });
+}
+reveal('.care-col li', '.care', { x: -20, opacity: 0, stagger: .06, duration: .7, ease: 'expo.out' }, 'top 85%');
+
+// collection cards + next-chapter link: light follows the pointer, soft 3D tilt
+$$('.col-card, .nc-link').forEach(card => {
+  card.addEventListener('pointermove', e => {
+    const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    card.style.setProperty('--mx', `${x * 100}%`); card.style.setProperty('--my', `${y * 100}%`);
+    if (!REDUCED && card.classList.contains('col-card')) gsap.to(card, { rotateY: (x - .5) * 8, rotateX: -(y - .5) * 8, transformPerspective: 900, duration: .4 });
+  });
+  card.addEventListener('pointerleave', () => gsap.to(card, { rotateX: 0, rotateY: 0, duration: .8, ease: 'elastic.out(1, .5)' }));
+  card.addEventListener('click', () => Sound.click());
+});
 
 // ───────────────── hero entrance (decode letters + count up) ─────────────────
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789ΑΒΓΔΣΩЖЯ';
@@ -209,10 +249,11 @@ function decode(el: HTMLElement, dur = 1100) {
   requestAnimationFrame(step);
 }
 function heroIn() {
-  if (REDUCED) return;
+  if (REDUCED) { $$('.count').forEach(el => { el.textContent = el.dataset.to!; }); return; }
+  gsap.from('.site-header', { y: -80, opacity: 0, duration: 1, ease: 'expo.out' });
+  if (!$('.hero')) return;
   $$('.decode').forEach((el, i) => setTimeout(() => decode(el), i * 250));
   gsap.from('.hero-copy .eyebrow, .hero-copy .lead, .hero-copy .actions, .hero-stats > div, .scroll-cue', { y: 40, opacity: 0, duration: 1.2, stagger: .08, ease: 'expo.out', delay: .2 });
-  gsap.from('.site-header', { y: -80, opacity: 0, duration: 1, ease: 'expo.out' });
   $$('.count').forEach(el => {
     const to = Number(el.dataset.to), o = { v: 0 };
     gsap.to(o, { v: to, duration: 2, delay: .5, ease: 'power3.out', onUpdate: () => { el.textContent = to % 1 ? o.v.toFixed(2) : String(Math.round(o.v)); } });
@@ -221,7 +262,11 @@ function heroIn() {
 onLang(() => { /* re-run decode quickly on language switch */ $$('.decode').forEach(el => decode(el, 500)); });
 
 // ───────────────── finish loading ─────────────────
-Promise.all([minTime, Promise.allSettled([pricesP, threeP, document.fonts.ready])]).then(() => {
+if (QUICK) {
+  // already met the printer this visit: show the page now, the 3D fades in when it's ready
+  if ($('.hero')) heroIn();
+  threeP.then(() => ScrollTrigger.refresh());
+} else Promise.all([minTime, Promise.allSettled([pricesP, threeP, document.fonts.ready])]).then(() => {
   gsap.to(loader, { target: 1, duration: .5, ease: 'power2.out', onComplete: () => {
     setTimeout(() => {
       gsap.ticker.remove(loaderTick);

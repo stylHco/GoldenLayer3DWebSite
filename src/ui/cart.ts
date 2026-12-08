@@ -98,8 +98,9 @@ function render(stagger: boolean) {
   const body = $('#cartBody'), lang = getLang(), cur = prices.currency;
   $('#cartFoot').classList.toggle('empty', items.length === 0);
   if (!items.length) {
-    body.innerHTML = `<div class="cart-empty"><div class="mini-printer"></div><p>${t('cart.empty')}</p><a class="btn ghost" href="#shop" id="emptyCta">${t('cart.emptyCta')}</a></div>`;
-    body.querySelector('#emptyCta')?.addEventListener('click', close);
+    body.innerHTML = `<div class="cart-empty"><div class="mini-printer"></div><p>${t('cart.empty')}</p><a class="btn ghost" href="${import.meta.env.BASE_URL}shop/" id="emptyCta">${t('cart.emptyCta')}</a></div>`;
+    // already on the shop page: just close the drawer
+    body.querySelector('#emptyCta')?.addEventListener('click', e => { if (document.getElementById('shop')) { e.preventDefault(); close(); } });
   } else {
     body.innerHTML = items.map(i => {
       const f = line(i)!;

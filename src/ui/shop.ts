@@ -25,8 +25,20 @@ const modelOf = (p: Product) => p.model || ({ keychains: 'kc-cactus-happy', lith
 
 export function initShop(prices: PriceList) {
   list = prices;
+  // prices shown inside the scroll chapters (category pages)
+  document.querySelectorAll<HTMLElement>('.price-of').forEach(el => {
+    const p = list.products.find(x => x.id === el.dataset.product);
+    const v = p?.variants.find(x => x.id === el.dataset.variant && x.visible) ?? p?.variants.find(x => x.visible);
+    if (v) el.textContent = money(v.price, list.currency); else el.closest('.add-btn')?.remove();
+  });
+  if (!$('#shopList')) return;           // the collection itself only lives on /shop/
+
   const first = CATEGORIES.find(c => visibleProducts(c).length);
   if (first) cat = first;
+  // /shop/?cat=coasters (the "See all designs" links on each category page) opens that tab
+  const q = new URLSearchParams(location.search), wanted = q.get('cat') as Category | null;
+  if (wanted && CATEGORIES.includes(wanted) && visibleProducts(wanted).length) cat = wanted;
+  if (q.get('product')) selected = q.get('product')!;
   renderTabs();
   renderCards(true);
   onLang(() => { renderTabs(); renderCards(false); syncHud(); ScrollTrigger.refresh(); });
@@ -39,15 +51,6 @@ export function initShop(prices: PriceList) {
     const v = p.variants.find(x => x.visible && isColourVariant(x) === want);
     if (v) { chosen[p.id] = v.id; renderCards(false); select(p.id, false); Sound.tick(); }
   }));
-
-  // prices shown inside the scroll chapters
-  document.querySelectorAll<HTMLElement>('.price-of').forEach(el => {
-    const p = list.products.find(x => x.id === el.dataset.product);
-    const v = p?.variants.find(x => x.id === el.dataset.variant && x.visible) ?? p?.variants.find(x => x.visible);
-    if (v) el.textContent = money(v.price, list.currency); else el.closest('.add-btn')?.remove();
-  });
-  // links like <a data-shop="coasters"> jump to the shop with that category open
-  document.querySelectorAll<HTMLElement>('[data-shop]').forEach(a => a.addEventListener('click', () => openCategory(a.dataset.shop as Category, a.dataset.shopProduct)));
 }
 
 export function attachViewer(v: Showroom) {

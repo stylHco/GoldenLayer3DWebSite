@@ -1,0 +1,78 @@
+  <!-- ═════════ LOADER : a little printer prints the logo ═════════ -->
+  <div class="loader" id="loader" aria-live="polite">
+    <div class="printer2d" aria-hidden="true">
+      <div class="p2-frame">
+        <div class="p2-top"></div>
+        <div class="p2-gantry" id="p2Gantry"><div class="p2-head" id="p2Head"><span class="p2-nozzle"></span><span class="p2-glow"></span></div></div>
+        <div class="p2-print"><img src="/brand/logo-mark-small.png" alt="" id="p2Logo" /><div class="p2-lines"></div></div>
+        <div class="p2-bed"></div>
+      </div>
+      <div class="p2-spool"><span></span></div>
+    </div>
+    <div class="loader-meta">
+      <span class="mono" data-i18n="loader.printing">Printing your visit</span>
+      <b class="loader-count" id="loaderCount">0</b><span class="mono">%</span>
+    </div>
+    <div class="loader-layer mono" id="loaderLayer">Layer 0 / 240</div>
+  </div>
+
+  <!-- ═════════ HEADER ═════════ -->
+  <header class="site-header" id="header">
+    <a class="brand" href="/" aria-label="GoldenLayer home">
+      <img src="/brand/logo-mark-small.png" alt="" width="40" height="40" id="headerLogo" />
+      <span class="brand-name">Golden<b>Layer</b></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="/keychains/" data-i18n="nav.keychains">Keychains</a>
+      <a href="/lithophanes/" data-i18n="nav.lithophanes">Lithophanes</a>
+      <a href="/coasters/" data-i18n="nav.coasters">Coasters</a>
+      <a href="/bookmarks/" data-i18n="nav.bookmarks">Bookmarks</a>
+      <a href="/fidget/" data-i18n="nav.fidget">Fidget toys</a>
+      <a href="/custom-stl/" data-i18n="nav.stl">Custom STL</a>
+      <a href="/shop/" data-i18n="nav.shop">Shop</a>
+      <a href="/contact/" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <div class="header-tools">
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="en" class="on">EN</button><button data-lang="el">ΕΛ</button><button data-lang="ru">RU</button>
+      </div>
+      <button class="icon-btn" id="soundBtn" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 24 24" class="snd-on"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
+        <svg viewBox="0 0 24 24" class="snd-off"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6" fill="none"/></svg>
+      </button>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle light / dark theme">
+        <svg viewBox="0 0 24 24" class="ic-sun"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" fill="none"/></svg>
+        <svg viewBox="0 0 24 24" class="ic-moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+      <button class="cart-btn" id="cartBtn" aria-label="Open cart">
+        <svg viewBox="0 0 24 24"><path d="M5 7h14l-1.3 11.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8L5 7z"/><path d="M9 7V6a3 3 0 0 1 6 0v1" fill="none"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+    </div>
+  </header>
+
+  <!-- ═════════ PHONE MENU ═════════ -->
+  <div class="menu" id="menu" aria-hidden="true">
+    <nav class="menu-links" aria-label="Sections">
+      <a href="/keychains/"><i>01</i><span data-i18n="nav.keychains">Keychains</span></a>
+      <a href="/lithophanes/"><i>03</i><span data-i18n="nav.lithophanes">Lithophanes</span></a>
+      <a href="/coasters/"><i>04</i><span data-i18n="nav.coasters">Coasters</span></a>
+      <a href="/bookmarks/"><i>05</i><span data-i18n="nav.bookmarks">Bookmarks</span></a>
+      <a href="/fidget/"><i>06</i><span data-i18n="nav.fidget">Fidget toys</span></a>
+      <a href="/custom-stl/"><i>07</i><span data-i18n="nav.stl">Custom STL</span></a>
+      <a href="/shop/"><i>✦</i><span data-i18n="nav.shop">Shop</span></a>
+      <a href="/contact/"><i>✉</i><span data-i18n="nav.contact">Contact</span></a>
+    </nav>
+    <div class="menu-foot">
+      <div class="lang" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="el">ΕΛ</button><button data-lang="ru">RU</button></div>
+      <a class="text-link ig-link" target="_blank" rel="noopener" data-i18n="contact.orderIg">Order on Instagram →</a>
+    </div>
+  </div>
+
+  <!-- The ONE shared WebGL stage (fixed behind the scrolling text) -->
+  <canvas id="stage" aria-label="Interactive 3D product view"></canvas>
+  <div class="callouts" id="callouts" aria-hidden="true"></div>
+
+  <!-- "drag me" hint for the 3D stage (fades after the first drag) -->
+  <div class="drag-hint" id="dragHint" aria-hidden="true"><span class="dh-hand">↻</span><span data-i18n="drag.hint">Drag to spin 360°</span></div>

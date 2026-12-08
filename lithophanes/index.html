@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <title>Lithophanes · GoldenLayer</title>
+  <meta name="description" content="Lithophanes as a plain panel, a light box or a lit frame — in classic grey or full colour, from your own photo." />
+  <!-- include:head -->
+</head>
+<body data-page="lithophanes">
+  <!-- include:top -->
+  <!-- Lithophane controls (visible while the lithophane chapter is on screen) -->
+  <div class="litho-dock" id="lithoDock" aria-label="Lithophane controls">
+    <div class="seg" role="tablist">
+      <button class="on" data-litho="plain" data-i18n="litho.tabPlain">Plain</button>
+      <button data-litho="box" data-i18n="litho.tabBox">Light Box</button>
+      <button data-litho="frame" data-i18n="litho.tabFrame">Frame</button>
+    </div>
+    <div class="seg seg-mode" role="group" aria-label="Colour">
+      <button class="on" data-mode="0" data-i18n="litho.gray">B&amp;W</button>
+      <button data-mode="1" data-i18n="litho.colour">Colour</button>
+    </div>
+    <button class="dock-btn light-toggle" id="lightBtn" aria-pressed="false">
+      <span class="bulb"></span><span data-i18n="litho.light">Light</span>
+    </button>
+    <label class="dock-btn upload"><input type="file" accept="image/*" id="photoInput" hidden /><span>＋</span><span data-i18n="litho.upload">Your photo</span></label>
+    <span class="dock-hint mono" data-i18n="litho.drag">Drag to rotate</span>
+  </div>
+
+  <main id="top">
+    <!-- ═════════ LITHOPHANES ═════════ -->
+    <section class="chapter chapter-litho" id="lithophanes" data-chapter="litho">
+      <div class="steps">
+        <article class="step">
+          <span class="eyebrow">03 · <span data-i18n="nav.lithophanes">Lithophanes</span></span>
+          <h2 class="display" data-i18n="li.s1.title">A photo, hidden inside plastic.</h2>
+          <p data-i18n="li.s1.text">With the light off, a lithophane is just a pale relief. Thick parts block light, thin parts let it through — and your photo appears.</p>
+        </article>
+        <article class="step">
+          <h3 class="display" data-i18n="li.s2.title">Feel the relief.</h3>
+          <p data-i18n="li.s2.text">Up to 3 mm thick where it's dark, 0.8 mm where it's bright. Drag the panel to look at it from the side.</p>
+        </article>
+        <article class="step">
+          <h3 class="display" data-i18n="li.s3.title">Now — lights on.</h3>
+          <p data-i18n="li.s3.text">Light behind the panel and the plain plastic turns into a glowing photograph. Use the switch below any time.</p>
+        </article>
+        <article class="step">
+          <span class="eyebrow mono" data-i18n="li.s4.eyebrow">Every design · two versions</span>
+          <h3 class="display" data-i18n="li.s4.title">Classic grey, or full colour.</h3>
+          <p data-i18n="li.s4.text">Choose the timeless grayscale lithophane with its soft, warm glow — or a full-colour print that lights up like a real photograph. Flip between them below.</p>
+        </article>
+        <article class="step">
+          <span class="eyebrow mono" data-i18n="li.s5.eyebrow">Design 1 · Plain</span>
+          <h3 class="display" data-i18n="li.s5.title">Just the panel. Pure and simple.</h3>
+          <p data-i18n="li.s5.text">No frame, nothing in the way. Hold it up to a window or a lamp, lean it on a shelf, or hang it where the light comes in.</p>
+          <div class="step-actions">
+            <button class="btn gold add-btn" data-add="litho-plain" data-variant="grayscale"><span data-i18n="cart.add">Add to cart</span> · <b class="price-of" data-product="litho-plain" data-variant="grayscale">€12</b></button>
+          </div>
+        </article>
+        <article class="step">
+          <span class="eyebrow mono" data-i18n="li.s6.eyebrow">Design 2 · Light Box</span>
+          <h3 class="display" data-i18n="li.s6.title">Slide it in. Switch it on.</h3>
+          <p data-i18n="li.s6.text">A solid black box with a full LED board inside. The lithophane slides in through the top — so you can swap photos whenever you like.</p>
+          <div class="step-actions">
+            <button class="btn gold add-btn" data-add="litho-box" data-variant="grayscale"><span data-i18n="cart.add">Add to cart</span> · <b class="price-of" data-product="litho-box" data-variant="grayscale">€35</b></button>
+          </div>
+        </article>
+        <article class="step">
+          <span class="eyebrow mono" data-i18n="li.s7.eyebrow">Design 3 · Frame</span>
+          <h3 class="display" data-i18n="li.s7.title">The frame with its own light.</h3>
+          <p data-i18n="li.s7.text">Frame, backlight board, light-guide plate and your print — four layers that spread the light perfectly evenly. A fold-out stand keeps it on any desk.</p>
+          <div class="step-actions">
+            <button class="btn gold add-btn" data-add="litho-frame" data-variant="grayscale"><span data-i18n="cart.add">Add to cart</span> · <b class="price-of" data-product="litho-frame" data-variant="grayscale">€30</b></button>
+          </div>
+        </article>
+        <article class="step">
+          <h3 class="display" data-i18n="li.s8.title">Try it with your own photo.</h3>
+          <p data-i18n="li.s8.text">Tap “Your photo” — it's converted right here in your browser and never uploaded. When you order, send us the photo on Instagram or by e-mail.</p>
+          <a class="text-link" href="/shop/?cat=lithophanes" data-i18n="shop.seeAll">See all designs →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════ NEXT CHAPTER ═════════ -->
+    <section class="next-chapter">
+      <a class="nc-link" href="/coasters/">
+        <span class="eyebrow"><span data-i18n="next.eyebrow">Next chapter</span> · 04</span>
+        <b class="display nc-title"><span data-i18n="nav.coasters">Coasters</span><i>→</i></b>
+        <span class="nc-icon" data-icon="coaster" aria-hidden="true"></span>
+      </a>
+    </section>
+  </main>
+
+  <!-- include:bottom -->
+</body>
+</html>

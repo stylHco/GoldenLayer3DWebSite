@@ -1,0 +1,63 @@
+    <!-- ═════════ CARE NOTE (sun) ═════════ -->
+    <section class="sun" id="sun-notice">
+      <div class="sun-scene" aria-hidden="true">
+        <div class="sun-sky"></div>
+        <div class="sun-ball"><span></span></div>
+        <div class="sun-rays"></div>
+        <div class="thermo">
+          <div class="thermo-tube"><div class="thermo-fill"></div></div>
+          <i class="tick t69"><span data-i18n="sun.tDash">Dashboard</span> 69°</i>
+          <i class="tick t55"><span>PLA</span> 55°</i>
+          <i class="tick t22"><span data-i18n="sun.tRoom">Room</span> 22°</i>
+          <b class="mono" id="thermoVal">22°</b>
+        </div>
+        <div class="shelf"></div>
+        <!-- the parasol: planted behind the shelf, its shade falls on Spikey -->
+        <div class="shade" aria-hidden="true"></div>
+        <svg class="parasol" viewBox="0 0 240 260" aria-hidden="true">
+          <path class="pole" d="M120 40 V258"/>
+          <g class="canopy">
+            <path class="cn-base" d="M8 96 Q120 -6 232 96 Z"/>
+            <path class="cn-stripe" d="M120 22 Q66 34 36 96 L64 96 Q84 46 120 22Z M120 22 Q174 34 204 96 L176 96 Q156 46 120 22Z"/>
+            <path class="cn-scallop" d="M8 96 q14 14 28 0 q14 14 28 0 q14 14 28 0 q14 14 28 0 q14 14 28 0 q14 14 28 0 q14 14 28 0 q14 14 28 0Z"/>
+            <circle class="cn-top" cx="120" cy="20" r="6"/>
+          </g>
+        </svg>
+        <!-- Spikey the cactus keychain: sweats and droops in the heat, perks up in the shade -->
+        <svg class="spikey" id="spikey" viewBox="0 0 200 250" aria-hidden="true">
+          <g class="sp-ring"><circle cx="100" cy="22" r="15" /></g>
+          <g class="sp-body">
+            <path class="sp-tab" d="M88 44 V30 a12 12 0 0 1 24 0 V44Z"/>
+            <circle class="sp-hole" cx="100" cy="31" r="5"/>
+            <path class="sp-arm sp-arm-l" d="M58 150 H44 a18 18 0 0 1 -18 -18 V104 a12 12 0 0 1 24 0 V126 H58Z"/>
+            <path class="sp-arm sp-arm-r" d="M142 140 H156 a18 18 0 0 0 18 -18 V94 a12 12 0 0 0 -24 0 V116 H142Z"/>
+            <path class="sp-trunk" d="M58 226 V92 a42 42 0 0 1 84 0 V226 a12 12 0 0 1 -12 12 H70 a12 12 0 0 1 -12 -12Z"/>
+            <path class="sp-rib" d="M80 70 V230 M100 52 V236 M120 70 V230"/>
+            <g class="sp-spikes"><path d="M60 100 l-9 -4 M60 150 l-9 -3 M60 200 l-9 -2 M140 110 l9 -4 M140 165 l9 -3 M140 210 l9 -2 M90 50 l-4 -8 M112 50 l4 -8 M26 116 l-8 -2 M174 106 l8 -2"/></g>
+            <g class="sp-face">
+              <g class="sp-eyes"><ellipse cx="82" cy="128" rx="7" ry="8"/><ellipse cx="118" cy="128" rx="7" ry="8"/><circle class="sp-glint" cx="84" cy="125" r="2.2"/><circle class="sp-glint" cx="120" cy="125" r="2.2"/></g>
+              <path class="sp-mouth-happy" d="M88 146 Q100 160 112 146"/>
+              <path class="sp-mouth-hot" d="M88 154 Q100 144 112 154"/>
+              <ellipse class="sp-blush" cx="70" cy="144" rx="7" ry="4"/><ellipse class="sp-blush" cx="130" cy="144" rx="7" ry="4"/>
+            </g>
+            <g class="sp-sweat"><path d="M146 92 q6 10 0 14 q-6 -4 0 -14Z"/><path d="M52 112 q5 8 0 11 q-5 -3 0 -11Z"/><path d="M136 70 q5 8 0 11 q-5 -3 0 -11Z"/></g>
+            <g class="sp-drips"><path class="dr1" d="M66 232 q4 0 4 4 v0 q0 4 -4 4 q-4 0 -4 -4Z"/><path class="dr2" d="M96 236 q4 0 4 4 q0 4 -4 4 q-4 0 -4 -4Z"/><path class="dr3" d="M128 232 q4 0 4 4 q0 4 -4 4 q-4 0 -4 -4Z"/></g>
+          </g>
+          <g class="sp-shades"><rect x="66" y="118" width="30" height="18" rx="6"/><rect x="104" y="118" width="30" height="18" rx="6"/><path d="M96 124 H104"/></g>
+        </svg>
+        <div class="sp-bubble sp-hot" data-i18n="sun.hot">Too hot…</div>
+        <div class="sp-bubble sp-cool" data-i18n="sun.cool">Ahh, perfect.</div>
+        <div class="sparkle s1">✦</div><div class="sparkle s2">✦</div>
+      </div>
+      <div class="sun-copy">
+        <span class="eyebrow" data-i18n="sun.eyebrow">Care guide · a 10-second read</span>
+        <h2 class="display" data-i18n="sun.title">Strong by nature. Cool by choice.</h2>
+        <p data-i18n="sun.text">Every piece is printed in PLA — a rigid, plant-based material made from corn and sugarcane. It's tough, holds its shape and keeps its colour for years of everyday life.</p>
+        <p data-i18n="sun.text2">Like vinyl records, candles and good chocolate, it has just one rule: no extreme heat. PLA softens at around 55–60 °C. Your home never gets close — but a car dashboard in summer sun reaches about 69 °C within an hour.</p>
+        <div class="care">
+          <div class="care-col ok"><h4 data-i18n="sun.okHead">Loves</h4><ul><li data-i18n="sun.ok1">Shelves, desks &amp; bedside tables</li><li data-i18n="sun.ok2">Keys, bags &amp; pockets</li><li data-i18n="sun.ok3">Lamps &amp; LED light</li></ul></div>
+          <div class="care-col no"><h4 data-i18n="sun.noHead">Skips</h4><ul><li data-i18n="sun.no1">Parked cars in summer</li><li data-i18n="sun.no2">Hot windowsills in July</li><li data-i18n="sun.no3">Dishwashers &amp; ovens</li></ul></div>
+        </div>
+        <p class="sun-fine" data-i18n="sun.fine">Keep it indoors and out of hot cars, and it will look this good for years. Heat damage after delivery isn't covered by our guarantee — with one simple rule, it never needs to be.</p>
+      </div>
+    </section>
