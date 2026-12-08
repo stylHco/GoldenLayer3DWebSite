@@ -28,7 +28,8 @@ let current = 0;
 let viewer: Showroom | null = null;
 let photoFromFile: ((f: File) => Promise<HTMLCanvasElement>) | null = null;
 
-const modelOf = (x: Product) => x.model || DEFAULT_MODEL[x.category];
+/** an uploaded .glb wins, then the built-in model the admin picked, then the category's default */
+const modelOf = (x: Product) => x.media.find(m => m.type === 'model')?.src || x.model || DEFAULT_MODEL[x.category];
 
 export function initProduct(c: Catalog) {
   if (!$('#pdMedia')) return;

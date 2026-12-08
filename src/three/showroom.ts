@@ -11,6 +11,7 @@ import { CatBookmark } from './models/bookmark';
 import { StlPiece, type StlInfo } from './models/stl';
 import { CactusKeychain, type CactusDesign } from './models/cactus';
 import { FidgetPack } from './models/fidget';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /** What the showroom can do with the piece on show */
 interface Piece {
@@ -103,7 +104,20 @@ export class Showroom {
       }
       case 'bm-cat': { const b = new CatBookmark(0xb9ab98); b.book.visible = false; wrap(b.group, .62); b.group.position.y = .9; return { obj: g }; }
       case 'stl': { const s = new StlPiece(); wrap(s.group, .9); return { obj: g, stl: s }; }
-      default: { const k = new Keychain(this.font, { text: '?', base: GOLD, inlay: 0x18181a, letters: GOLD }); wrap(k.group, .7); return { obj: g }; }
+      default: {
+        // an uploaded model (/media/….glb): centred and sized to fit the view
+        if (model.includes('/')) {
+          new GLTFLoader().loadAsync(model).then(gltf => {
+            const o = gltf.scene, box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3());
+            o.position.sub(box.getCenter(new THREE.Vector3()));
+            const holder = new THREE.Group(); holder.add(o);
+            holder.scale.setScalar(4.2 / Math.max(size.x, size.y, size.z, 1e-6));
+            g.add(holder);
+          }).catch(() => { /* broken file: the view stays empty */ });
+          return { obj: g };
+        }
+        const k = new Keychain(this.font, { text: '?', base: GOLD, inlay: 0x18181a, letters: GOLD }); wrap(k.group, .7); return { obj: g };
+      }
     }
   }
 
