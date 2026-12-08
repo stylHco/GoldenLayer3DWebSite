@@ -22,13 +22,14 @@ Each step leaves the site working, so it can be deployed at any point.
   | `GET /api/stl` · `GET/PATCH/DELETE /api/stl/:id` · `GET /api/stl/:id/file` | admin | STL inbox, quote/status, download |
   | `GET/PUT /api/prices` | — | kept for the current site/admin until steps 2–3 replace them |
 
-## Step 2 — Shop front (design B)
-- Tokens + themes: light / dark / **system**; header with the flag language menu and theme menu (all pages).
-- Home: hero, seasonal banner (from categories with `places.banner`), marquee, gift chips, category tiles (from the catalogue, admin order), live name personaliser, "In real life", full footer with the PLA disclaimer.
-- Shop `/shop/?cat=…` (tabs = live categories with `places.tab`), product page `/product/?id=…` (media gallery: photos, video, 360° 3D), checkout (Instagram / WhatsApp / e-mail, delivery / pick-up).
-- Seasonal page = the shop filtered to the seasonal category, with its own hero.
-- "Print your file" `/custom-stl/`: 3D preview in the browser, colour, quantity, note, contact → `POST /api/stl`.
-- Keep: printer loader (once per visit), the 3D "comes apart" story pages, lithophane light switch, Spikey sun, fly-to-cart, page transitions.
+## Step 2 — Shop front (design B) ✅ done
+- **2a** B palette with Light / Dark / **System**, flag language menu + theme menu in the header, B footer (contact incl. WhatsApp, PLA disclaimer, price note).
+- **2b** Home: hopping Spikey hero, seasonal banners (categories with `places.banner`, with their end date), gift finder, category tiles in admin order, live name personaliser → cart, link into the 3D chapters. Shop `/shop/?cat=…&f=under10|name|photo`: chips, featured tile, grid with quick add. Sticky cart bar.
+- **2c** Product page `/product/?id=…`: photos · video · 360° model, options, personalisation (name on the 3D model, photo on the lithophane, file → STL page), related items, sticky Add to cart.
+- **2d** "Print your file" `/custom-stl/`: file (3D preview + real size), colour, quantity, note, contact → `POST /api/stl` with upload progress. The animated 3D chapter stays below.
+- **2e** Seasonal hero (snow, swaying product, "until …") on seasonal categories; checkout in the cart drawer (bottom sheet on phones): name, Instagram / WhatsApp / e-mail, delivery / pick-up, PLA checkbox, one send button.
+- Kept: printer loader (once per visit), 3D "comes apart" chapters, lithophane light switch, Spikey sun, fly-to-cart, page transitions.
+- Default product pictures: renders of the 3D models in `public/products/` until real photos are uploaded.
 
 ## Step 3 — Admin (phone first)
 Overview · Categories & seasons (reorder, show always/dates/hidden, places, cover, tile colour) · Product editor (media upload with progress, names in 3 languages, options & prices, flags) · STL inbox (3D preview, download, quote → opens Instagram/WhatsApp/e-mail with the message ready, status).

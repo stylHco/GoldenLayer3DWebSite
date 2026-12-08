@@ -23,15 +23,25 @@
     </div>
     <div class="cart-body" id="cartBody"></div>
     <div class="cart-foot" id="cartFoot">
-      <div class="cart-total"><span data-i18n="cart.total">Estimated total</span><b id="cartTotal">€0.00</b></div>
+      <div class="cart-total"><span data-i18n="cart.total2">Estimated total · delivery confirmed with you</span><b id="cartTotal">€0.00</b></div>
+      <h4 class="co-h" data-i18n="co.reach">How should we reach you?</h4>
+      <label class="b-field co-name"><span data-i18n="co.name">Your name</span><input id="coName" autocomplete="given-name" maxlength="60" data-i18n-ph="co.namePh" placeholder="e.g. Maria" /></label>
+      <div class="co-group"><span data-i18n="co.via">Send the order through</span>
+        <div class="sf-via co-seg" id="coVia" role="radiogroup">
+          <button type="button" role="radio" data-co-via="instagram" aria-checked="true">Instagram</button>
+          <button type="button" role="radio" data-co-via="whatsapp" aria-checked="false" hidden>WhatsApp</button>
+          <button type="button" role="radio" data-co-via="email" aria-checked="false">E-mail</button>
+        </div>
+      </div>
+      <div class="co-group"><span data-i18n="co.getting">Getting it</span>
+        <div class="sf-via co-seg co-two" id="coShip" role="radiogroup">
+          <button type="button" role="radio" data-co-ship="delivery" aria-checked="true" data-i18n="co.delivery">Delivery</button>
+          <button type="button" role="radio" data-co-ship="pickup" aria-checked="false" data-i18n="co.pickup">Pick-up</button>
+        </div>
+      </div>
       <label class="check"><input type="checkbox" id="cartTerms" /><span data-i18n="cart.terms">I know my pieces are printed in PLA and are happiest indoors — away from hot cars and strong summer sun — and that heat damage after delivery isn't covered.</span></label>
-      <button class="btn ig-btn" id="orderIg" disabled>
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none"/><circle cx="12" cy="12" r="4" fill="none"/><circle cx="17.3" cy="6.7" r="1.1"/></svg>
-        <span data-i18n="cart.orderIg">Order through Instagram</span>
-      </button>
-      <button class="btn ghost" id="orderMail" disabled><span data-i18n="cart.orderMail">Order by e-mail</span></button>
-      <button class="btn ghost wa" id="orderWa" disabled hidden><span data-i18n="cart.orderWa">Order through WhatsApp</span></button>
-      <p class="cart-note" data-i18n="cart.note">We copy your order as a message and open Instagram — just paste it into a DM. We then confirm delivery, payment and production time.</p>
+      <button class="btn gold co-send" id="orderSend" disabled><span id="orderSendLabel">Send on Instagram</span></button>
+      <p class="cart-note" id="cartNote"></p>
       <div class="cart-status" id="cartStatus" role="status"></div>
     </div>
   </aside>

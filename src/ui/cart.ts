@@ -19,6 +19,20 @@ const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 function read(): CartItem[] { try { return JSON.parse(localStorage.getItem(STORE) ?? '[]'); } catch { return []; } }
 function write() { try { localStorage.setItem(STORE, JSON.stringify(items)); } catch { /* private mode */ } }
 
+type Via = 'instagram' | 'whatsapp' | 'email';
+type Ship = 'delivery' | 'pickup';
+const remembered = (k: string) => { try { return localStorage.getItem(k) ?? ''; } catch { return ''; } };
+const remember = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
+let via: Via = (['instagram', 'whatsapp', 'email'].includes(remembered('gl-co-via')) ? remembered('gl-co-via') : 'instagram') as Via;
+let ship: Ship = remembered('gl-co-ship') === 'pickup' ? 'pickup' : 'delivery';
+
+function syncChoices() {
+  document.querySelectorAll<HTMLButtonElement>('[data-co-via]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.coVia === via)));
+  document.querySelectorAll<HTMLButtonElement>('[data-co-ship]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.coShip === ship)));
+  $('#orderSendLabel').textContent = t(via === 'instagram' ? 'co.sendIg' : via === 'whatsapp' ? 'co.sendWa' : 'co.sendMail');
+  $('#cartNote').textContent = t(via === 'instagram' ? 'cart.note' : 'co.noteOther');
+}
+
 const line = (i: CartItem) => findVariant(prices, i.productId, i.variantId);
 const count = () => items.reduce((n, i) => n + i.quantity, 0);
 const total = () => items.reduce((n, i) => n + (line(i)?.v.price ?? 0) * i.quantity, 0);
@@ -33,11 +47,17 @@ export function initCart(list: Shop) {
   addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   const terms = $<HTMLInputElement>('#cartTerms');
   terms.addEventListener('change', () => { syncButtons(); Sound.click(); });
-  $('#orderIg').addEventListener('click', orderInstagram);
-  $('#orderMail').addEventListener('click', orderMail);
-  $('#orderWa').addEventListener('click', orderWhatsApp);
-  $('#orderWa').hidden = !prices.settings.whatsapp;
-  onLang(() => render(false));
+  // checkout choices (remembered for next time)
+  $('[data-co-via="whatsapp"]').hidden = !prices.settings.whatsapp;
+  if (via === 'whatsapp' && !prices.settings.whatsapp) via = 'instagram';
+  const name = $<HTMLInputElement>('#coName');
+  name.value = remembered('gl-co-name');
+  name.addEventListener('change', () => remember('gl-co-name', name.value.trim()));
+  document.querySelectorAll<HTMLButtonElement>('[data-co-via]').forEach(b => b.addEventListener('click', () => { via = b.dataset.coVia as Via; remember('gl-co-via', via); syncChoices(); Sound.click(); }));
+  document.querySelectorAll<HTMLButtonElement>('[data-co-ship]').forEach(b => b.addEventListener('click', () => { ship = b.dataset.coShip as Ship; remember('gl-co-ship', ship); syncChoices(); Sound.click(); }));
+  $('#orderSend').addEventListener('click', () => (via === 'instagram' ? orderInstagram : via === 'whatsapp' ? orderWhatsApp : orderMail)());
+  syncChoices();
+  onLang(() => { render(false); syncChoices(); });
   render(false);
   updateBadge(false);
 }
@@ -164,7 +184,7 @@ function animateTotal() {
 
 function syncButtons() {
   const ok = $<HTMLInputElement>('#cartTerms').checked && items.length > 0;
-  ['#orderIg', '#orderMail', '#orderWa'].forEach(s => { $<HTMLButtonElement>(s).disabled = !ok; });
+  $<HTMLButtonElement>('#orderSend').disabled = !ok;
 }
 
 // ── order message (English, so the studio always reads the same format) ──
@@ -175,7 +195,9 @@ function message() {
     const extra = f.p.custom === 'text' && i.custom ? `\n   Text: "${i.custom}"` : f.p.custom === 'photo' ? '\n   Photo: I will send it in this chat' : f.p.custom === 'file' ? '\n   STL file: I will send it by e-mail' : '';
     return `${n + 1}. ${f.p.name.en} — ${f.v.label.en}\n   Qty ${i.quantity} · ${money(f.v.price * i.quantity, cur)}${extra}`;
   });
-  return ['Hello GoldenLayer! I would like to order:', '', ...lines, '', `Estimated total: ${cur}${total().toFixed(2)}`, '',
+  const who = $<HTMLInputElement>('#coName').value.trim();
+  return [`Hello GoldenLayer!${who ? ` I'm ${who}.` : ''} I would like to order:`, '', ...lines, '', `Estimated total: ${cur}${total().toFixed(2)}`,
+    `Getting it: ${ship === 'pickup' ? 'I will pick it up' : 'delivery, please'}`, '',
     'I understand the items are PLA and should be kept away from hot cars and strong summer sun.',
     'Please let me know the next steps for delivery and payment. Thank you!'].join('\n');
 }
@@ -190,7 +212,7 @@ function success(text: string) {
   const s = $('#cartStatus'); s.textContent = text;
   gsap.fromTo(s, { y: 12, opacity: 0, scale: .96 }, { y: 0, opacity: 1, scale: 1, duration: .5, ease: 'back.out(2)' });
   Sound.coin();
-  confetti($('#orderIg'));
+  confetti($('#orderSend'));
 }
 
 async function orderInstagram() {

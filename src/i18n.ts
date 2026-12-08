@@ -82,7 +82,6 @@ const en = {
   'co.s3.eyebrow': 'Customise your own',
   'co.s3.title': 'Your initials, in the middle of it all.',
   'co.s3.text': 'Initials, a date, a short word — type it and watch the coaster change. Up to 6 characters.',
-  'co.name': 'Text on the coaster',
   'co.s4.title': 'Cheers.',
   'co.s4.text': 'A set of four, mixed designs, your own colours? Just tell us when you order.',
   'bm.s1.title': 'Meet the bookmark that hangs on.',
@@ -269,7 +268,21 @@ const en = {
   'sf.doneT': 'Got it — thank you!',
   'sf.doneD': 'We\'ll check your file and send the price on {where}. Nothing is printed until you say yes.',
   'sf.again': 'Send another file',
-  'stl.s2.text': 'Your file opens right here in your browser. Check it from every side and see its size before you send it.'
+  'stl.s2.text': 'Your file opens right here in your browser. Check it from every side and see its size before you send it.',
+  'cart.total2': 'Estimated total · delivery confirmed with you',
+  'co.reach': 'How should we reach you?',
+  'co.name': 'Your name',
+  'co.namePh': 'e.g. Maria',
+  'co.via': 'Send the order through',
+  'co.getting': 'Getting it',
+  'co.delivery': 'Delivery',
+  'co.pickup': 'Pick-up',
+  'co.sendIg': 'Send on Instagram',
+  'co.sendWa': 'Send on WhatsApp',
+  'co.sendMail': 'Send by e-mail',
+  'co.noteOther': 'Your order opens as a ready message — just press send. Nothing to pay yet: we reply with the final price and delivery.',
+  'season.orderBy': 'Order early — every piece is printed to order.',
+  'season.badge': 'Seasonal'
 };
 type Dict = Record<keyof typeof en, string>;
 
@@ -353,7 +366,6 @@ const el: Dict = {
   'co.s3.eyebrow': 'Φτιάξτε το δικό σας',
   'co.s3.title': 'Τα αρχικά σας, στο κέντρο.',
   'co.s3.text': 'Αρχικά, μια ημερομηνία, μια μικρή λέξη — γράψτε την και δείτε το σουβέρ να αλλάζει. Έως 6 χαρακτήρες.',
-  'co.name': 'Κείμενο στο σουβέρ',
   'co.s4.title': 'Εβίβα.',
   'co.s4.text': 'Σετ των τεσσάρων, ανάμεικτα σχέδια, δικά σας χρώματα; Απλώς πείτε μας στην παραγγελία.',
   'bm.s1.title': 'Ο σελιδοδείκτης που κρατιέται.',
@@ -540,7 +552,21 @@ const el: Dict = {
   'sf.doneT': 'Το λάβαμε — ευχαριστούμε!',
   'sf.doneD': 'Θα ελέγξουμε το αρχείο σας και θα σας στείλουμε την τιμή στο {where}. Δεν τυπώνεται τίποτα πριν πείτε ναι.',
   'sf.again': 'Στείλτε άλλο αρχείο',
-  'stl.s2.text': 'Το αρχείο ανοίγει εδώ, στον browser σας. Δείτε το από κάθε πλευρά και δείτε το μέγεθός του πριν το στείλετε.'
+  'stl.s2.text': 'Το αρχείο ανοίγει εδώ, στον browser σας. Δείτε το από κάθε πλευρά και δείτε το μέγεθός του πριν το στείλετε.',
+  'cart.total2': 'Εκτιμώμενο σύνολο · η παράδοση επιβεβαιώνεται μαζί σας',
+  'co.reach': 'Πώς να επικοινωνήσουμε μαζί σας;',
+  'co.name': 'Το όνομά σας',
+  'co.namePh': 'π.χ. Μαρία',
+  'co.via': 'Στείλτε την παραγγελία μέσω',
+  'co.getting': 'Παραλαβή',
+  'co.delivery': 'Αποστολή',
+  'co.pickup': 'Παραλαβή από εμάς',
+  'co.sendIg': 'Αποστολή στο Instagram',
+  'co.sendWa': 'Αποστολή στο WhatsApp',
+  'co.sendMail': 'Αποστολή με e-mail',
+  'co.noteOther': 'Η παραγγελία ανοίγει ως έτοιμο μήνυμα — απλώς πατήστε αποστολή. Δεν πληρώνετε τίποτα ακόμα: σας απαντάμε με την τελική τιμή και την παράδοση.',
+  'season.orderBy': 'Παραγγείλτε νωρίς — κάθε κομμάτι τυπώνεται κατά παραγγελία.',
+  'season.badge': 'Εποχιακό'
 };
 
 const ru: Dict = {
@@ -623,7 +649,6 @@ const ru: Dict = {
   'co.s3.eyebrow': 'Создайте свой',
   'co.s3.title': 'Ваши инициалы — в самом центре.',
   'co.s3.text': 'Инициалы, дата, короткое слово — напишите и смотрите, как меняется подставка. До 6 символов.',
-  'co.name': 'Текст на подставке',
   'co.s4.title': 'Ваше здоровье.',
   'co.s4.text': 'Набор из четырёх, разные дизайны, свои цвета? Просто напишите при заказе.',
   'bm.s1.title': 'Закладка, которая держится.',
@@ -810,7 +835,21 @@ const ru: Dict = {
   'sf.doneT': 'Получили — спасибо!',
   'sf.doneD': 'Мы проверим файл и пришлём цену в {where}. Ничего не печатаем, пока вы не скажете «да».',
   'sf.again': 'Отправить ещё файл',
-  'stl.s2.text': 'Файл открывается прямо в браузере. Осмотрите его со всех сторон и узнайте размер, прежде чем отправить.'
+  'stl.s2.text': 'Файл открывается прямо в браузере. Осмотрите его со всех сторон и узнайте размер, прежде чем отправить.',
+  'cart.total2': 'Примерная сумма · доставку согласуем с вами',
+  'co.reach': 'Как с вами связаться?',
+  'co.name': 'Ваше имя',
+  'co.namePh': 'например, Мария',
+  'co.via': 'Отправить заказ через',
+  'co.getting': 'Получение',
+  'co.delivery': 'Доставка',
+  'co.pickup': 'Самовывоз',
+  'co.sendIg': 'Отправить в Instagram',
+  'co.sendWa': 'Отправить в WhatsApp',
+  'co.sendMail': 'Отправить по e-mail',
+  'co.noteOther': 'Заказ откроется готовым сообщением — просто нажмите «отправить». Платить пока не нужно: мы ответим с итоговой ценой и доставкой.',
+  'season.orderBy': 'Заказывайте заранее — каждое изделие печатается под заказ.',
+  'season.badge': 'Сезонное'
 };
 
 const DICTS: Record<Lang, Dict> = { en, el, ru };

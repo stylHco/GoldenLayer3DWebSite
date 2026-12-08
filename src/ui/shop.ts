@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { t, getLang, onLang, type Key } from '../i18n';
 import { money, loc } from '../pricing';
-import { type Catalog, type Category, type Product, productsIn, pictureHtml, productHref, categoryHref, tileColour, isDark, fromPrice, esc } from '../catalog';
+import { type Catalog, type Category, type Product, productsIn, photoOf, pictureHtml, productHref, categoryHref, tileColour, isDark, fromPrice, esc } from '../catalog';
 import { addToCart } from './cart';
 import { Sound } from './sound';
 
@@ -65,6 +65,7 @@ function render(animate: boolean) {
   const here = cat.categories.find(c => c.id === current);
   $('#shopTitle').textContent = here ? loc(here.name, lang) : filter ? t(`gift.${filter}` as Key) : t('nav.shop');
   document.title = `${$('#shopTitle').textContent} · GoldenLayer`;
+  season(here);
 
   // chips
   const chips = $('#shopChips');
@@ -105,6 +106,27 @@ function render(animate: boolean) {
     gsap.fromTo('#shopFeat > *, #shopGrid > *', { y: 40, opacity: 0, scale: .96 },
       { y: 0, opacity: 1, scale: 1, duration: .7, stagger: .06, ease: 'back.out(1.6)', clearProps: 'transform,opacity' });
   }
+}
+
+/** a seasonal category (with dates, or shown as a home banner) gets its own hero with snow */
+function season(c?: Category) {
+  const host = $('#shopSeason');
+  const on = !!c && (c.show === 'dates' || c.places.banner);
+  host.hidden = !on;
+  $('.b-shop-head').hidden = on;
+  if (!on || !c) return;
+  const pic = productsIn(cat, c.id).map(photoOf).find(Boolean);
+  const until = c.show === 'dates' && c.until
+    ? `${t('season.until')} ${new Date(`${c.until}T12:00:00`).toLocaleDateString(getLang() === 'el' ? 'el-GR' : getLang(), { day: 'numeric', month: 'long' })}` : '';
+  host.className = `b-season ${isDark(c.tile) ? 'on-dark' : ''}`;
+  host.style.setProperty('--tile', c.tile);
+  host.innerHTML = `<span class="b-snow" aria-hidden="true"></span>
+    <span class="b-season-copy">
+      <span class="b-badge">${t('season.badge')}${until ? ` · ${esc(until)}` : ''}</span>
+      <h1 class="b-season-title">${esc(loc(c.name, getLang()))}</h1>
+      <span class="b-season-sub">${t('season.orderBy')}</span>
+    </span>
+    ${pic ? `<span class="b-season-pic" aria-hidden="true"><img src="${esc(pic)}" alt="" /></span>` : ''}`;
 }
 
 const priceLabel = (p: Product) => {
