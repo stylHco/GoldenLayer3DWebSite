@@ -385,3 +385,10 @@ body:has(.cart-bar.show) .toast, body[data-page="product"] .toast { bottom: calc
   .cart-body { flex: none; overflow: visible; }
   .cart-foot { max-height: none; overflow: visible; }
 }
+
+/* card rails on a computer: a slim scrollbar, so they can be scrolled with a mouse too */
+@media (hover: hover) and (pointer: fine) {
+  .b-rail { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 25%, transparent) transparent; padding-bottom: 10px; }
+  .b-rail::-webkit-scrollbar { display: block; height: 6px; }
+  .b-rail::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--fg) 25%, transparent); border-radius: 3px; }
+}

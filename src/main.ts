@@ -46,6 +46,15 @@ if (!QUICK) lenis.stop();
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add(time => lenis.raf(time * 1000));
 gsap.ticker.lagSmoothing(0);
+// the page behind the open cart stays put (the cart list itself scrolls natively: data-lenis-prevent)
+let cartWasOpen = false;
+new MutationObserver(() => {
+  const open = document.documentElement.classList.contains('cart-open');
+  if (open === cartWasOpen) return;
+  cartWasOpen = open;
+  if (open) lenis.stop();
+  else if (!document.documentElement.classList.contains('menu-open') && !document.body.classList.contains('loading')) lenis.start();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 $$<HTMLAnchorElement>('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href')!;
   if (id.length < 2) return;

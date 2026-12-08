@@ -23,7 +23,8 @@
 html { -webkit-text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--sans); overflow-x: hidden; transition: background .6s var(--ease), color .6s var(--ease); }
+html { overflow-x: clip; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.6 var(--sans); overflow-x: hidden; overflow-x: clip; transition: background .6s var(--ease), color .6s var(--ease); }
 body.loading { overflow: hidden; }
 img { max-width: 100%; display: block; }
 a { color: inherit; }

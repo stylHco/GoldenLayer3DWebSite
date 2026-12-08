@@ -22,7 +22,7 @@ export function loadCatalog(): Promise<Catalog> {
 }
 
 /** renders shipped with the site, used until a real photo is uploaded */
-const BUILT_IN = new Set(['bookmark-cat', 'cactus-angry', 'cactus-gun', 'cactus-happy', 'coaster-hex', 'coaster-wave', 'custom-keychain', 'fidget-cookie', 'litho-box', 'litho-frame', 'litho-plain']);
+const BUILT_IN = new Set(['bookmark-cat', 'cactus-angry', 'cactus-gun', 'cactus-happy', 'coaster-custom', 'coaster-hex', 'coaster-wave', 'stl-print', 'custom-keychain', 'fidget-cookie', 'litho-box', 'litho-frame', 'litho-plain']);
 
 export function photoOf(p: Product): string | null {
   const img = p.media.find(m => m.type === 'image');

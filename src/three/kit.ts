@@ -38,8 +38,8 @@ export function pla(color: THREE.ColorRepresentation, finish: Finish = 'matte', 
     color,
     roughness: finish === 'silk' ? .32 : finish === 'metal' ? .22 : .55,
     metalness: finish === 'silk' ? .45 : finish === 'metal' ? .95 : 0,
-    clearcoat: finish === 'matte' ? 0 : .5, clearcoatRoughness: .4,
-    sheen: finish === 'matte' ? .12 : 0, sheenColor: new THREE.Color(0xffffff)
+    clearcoat: finish === 'matte' ? 0 : .5, clearcoatRoughness: .4
+    // no sheen: on the transparent 3D canvases it lets the background show through light colours
   });
   if (layered && finish !== 'metal') { m.bumpMap = layerLines(); m.bumpScale = .6; }
   return m;

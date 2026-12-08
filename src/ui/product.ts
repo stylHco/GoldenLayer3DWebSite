@@ -84,6 +84,7 @@ export function initProduct(c: Catalog) {
 function attachViewer(v: Showroom, helpers: ViewerHelpers) {
   viewer = v;
   photoFromFile = helpers.photoFromFile;
+  v.setInsets(64, 118);    // back button / lithophane switches on top, view switch + hint below
   v.onInteract = () => $('#pd3d').classList.add('touched');
   syncViewer();
 }
