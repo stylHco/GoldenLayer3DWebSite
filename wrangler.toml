@@ -7,3 +7,9 @@ compatibility_date = "2026-11-01"
 [[kv_namespaces]]
 binding = "PRICES"
 id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+
+# Photos/videos for products and customers' 3D files (STL requests). Free tier: 10 GB.
+# Create once:  npx wrangler r2 bucket create goldenlayer-media
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "goldenlayer-media"

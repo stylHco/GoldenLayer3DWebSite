@@ -1,5 +1,13 @@
 // Signed session cookie for the admin (HMAC-SHA256, no external deps).
-export interface Env { PRICES: KVNamespace; ADMIN_PASSWORD: string; SESSION_SECRET?: string; ASSETS: Fetcher }
+export interface Env {
+  /** catalogue, STL request records, rate-limit counters */
+  PRICES: KVNamespace;
+  /** R2 bucket for uploaded photos/videos (media/…) and customer 3D files (stl/…). Optional until set up. */
+  MEDIA?: R2Bucket;
+  ADMIN_PASSWORD: string;
+  SESSION_SECRET?: string;
+  ASSETS: Fetcher;
+}
 
 const COOKIE = 'gl_admin';
 const enc = new TextEncoder();

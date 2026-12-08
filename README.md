@@ -29,7 +29,12 @@ SESSION_SECRET=local-dev-secret-change-me
 5. In **Settings → Variables and secrets**, add these as *Secret*:
    - `ADMIN_PASSWORD`: your admin password (make it long)
    - `SESSION_SECRET`: any long random text
-6. Redeploy. The site is live at `https://<project>.pages.dev` (you can add your own domain under **Custom domains**).
+6. **File storage (photos, videos, customers' STL files):** go to **R2 → Create bucket** and call it `goldenlayer-media` (or run `npx wrangler r2 bucket create goldenlayer-media`). Then in the Pages project, open **Settings → Bindings → Add → R2 bucket**, with variable name `MEDIA`, and pick that bucket. Until this is done, the site works, but uploads say "not set up yet".
+7. Redeploy.
+
+The build plan for the new shop and admin is in [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md). To test everything locally (KV + R2 emulated, admin password `admin`), run `npm run cf:dev`.
+
+The site is a **multi-page app**: every page is a real HTML file in `dist/` (`/keychains/` → `dist/keychains/index.html`), so Cloudflare Pages serves it directly with no routing rules. `dist/404.html` makes unknown URLs return a proper 404 page (without it, Pages would treat the site as a single-page app). To add a page, create `<name>/index.html` from an existing one and add it to `PAGES` in `vite.config.ts`. The site is live at `https://<project>.pages.dev` (you can add your own domain under **Custom domains**).
 
 Optional extra protection: **Zero Trust → Access → Applications** can put Cloudflare's login in front of `/admin*` (free for up to 50 users).
 
@@ -43,14 +48,17 @@ Until you save once, the site uses `public/prices.default.json`. **The prices in
 
 | What | File |
 |---|---|
-| Page markup and all copy (EN) | `index.html` |
+| Home page (hero, collections grid, studio, care note, contact) | `index.html` |
+| One page per category | `keychains/`, `lithophanes/`, `coasters/`, `bookmarks/`, `fidget/`, `custom-stl/` (each an `index.html`) |
+| Shop, contact, not-found pages | `shop/index.html` (`/shop/?cat=coasters` opens a tab), `contact/index.html`, `404.html` |
+| Shared header, menu, footer, cart, care note, contact cards | `partials/*.html`, pasted in with `<!-- include:name -->` (see `vite.config.ts`) |
 | Greek / Russian translations | `src/i18n.ts` |
 | Brand name, logo paths | `src/config.ts` |
 | Styles, dark/light theme tokens | `src/styles/main.css` |
 | 3D stage (one shared WebGL canvas) | `src/three/stage.ts` |
 | 3D models (built in code) | `src/three/models/*.ts` |
 | Scroll choreography per product | `src/three/exhibits.ts` |
-| Scroll / lithophane controls wiring | `src/scenes.ts` |
+| Scroll / lithophane controls wiring (builds only the 3D models a page uses) | `src/scenes.ts` |
 | Cart and order messages (Instagram, e-mail, WhatsApp) | `src/ui/cart.ts` |
 | Sound effects (synthesised, no files) | `src/ui/sound.ts` |
 | Price API and admin login | `functions/api/*.ts` |

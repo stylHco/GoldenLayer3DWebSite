@@ -8,8 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "cf:dev": "npm run build && wrangler pages dev dist --kv PRICES --binding ADMIN_PASSWORD=admin --binding SESSION_SECRET=local-dev-secret",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p functions",
+    "cf:dev": "npm run build && wrangler pages dev dist --kv PRICES --r2 MEDIA --binding ADMIN_PASSWORD=admin --binding SESSION_SECRET=local-dev-secret",
     "models": "node --max-old-space-size=8192 scripts/convert-models.mjs"
   },
   "dependencies": {
