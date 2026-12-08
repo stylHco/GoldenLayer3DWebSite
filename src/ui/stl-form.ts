@@ -122,9 +122,9 @@ function renderVia() {
 }
 function contactOk() {
   const v = $<HTMLInputElement>('#sfContact').value.trim();
-  if (via === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-  if (via === 'whatsapp') return v.replace(/\D/g, '').length >= 8;
-  return v.replace(/^@/, '').length >= 2;
+  if (via === 'email') return /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(v);
+  if (via === 'whatsapp') return /^\+?[0-9 ()\-]{8,20}$/.test(v);
+  return /^@?[A-Za-z0-9._]{1,30}$/.test(v);
 }
 function sync() { $<HTMLButtonElement>('#sfSubmit').disabled = !file || !contactOk(); }
 

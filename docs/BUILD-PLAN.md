@@ -31,8 +31,12 @@ Each step leaves the site working, so it can be deployed at any point.
 - Kept: printer loader (once per visit), 3D "comes apart" chapters, lithophane light switch, Spikey sun, fly-to-cart, page transitions.
 - Default product pictures: renders of the 3D models in `public/products/` until real photos are uploaded.
 
-## Step 3 — Admin (phone first)
+## Step 3 — Admin (phone first) ✅
 Overview · Categories & seasons (reorder, show always/dates/hidden, places, cover, tile colour) · Product editor (media upload with progress, names in 3 languages, options & prices, flags) · STL inbox (3D preview, download, quote → opens Instagram/WhatsApp/e-mail with the message ready, status).
 
 ## Step 4 — Polish & launch
-Phone checks (390 px), Greek/Russian copy, accessibility pass, Cloudflare setup (R2 bucket + binding), deploy.
+- ✅ Old price-list admin and `/api/prices` removed; `src/pricing.ts` trimmed to the helpers still in use.
+- ✅ Customer contact checked on the server too (Instagram name / phone / e-mail shape), since it becomes a link in the admin.
+- ✅ `robots.txt` keeps `/admin/` and `/api/` out of search engines.
+- ✅ End-to-end checks at 390 px: API, shop → product → cart → checkout (EN/ΕΛ/RU), STL upload, the whole admin.
+- ☐ Cloudflare (needs the owner's login): create the R2 bucket `goldenlayer-media`, bind it as `MEDIA`, check `PRICES`, `ADMIN_PASSWORD`, `SESSION_SECRET` (README → Deploy), then merge `develop` into `main`.

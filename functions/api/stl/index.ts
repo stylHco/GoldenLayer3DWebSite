@@ -5,6 +5,12 @@ import { type StlRequest, type ReplyVia, recordKey, summary } from '../../_lib/s
 const MAX_FILE = 50e6;          // a whole request is read into memory, so keep well under the 128 MB Worker limit
 const EXT = /\.(stl|3mf|obj)$/i;
 const VIA: ReplyVia[] = ['instagram', 'whatsapp', 'email'];
+/** the reply address must look like what it claims to be (it ends up in links in the admin) */
+const CONTACT_OK: Record<ReplyVia, (c: string) => boolean> = {
+  instagram: c => /^@?[A-Za-z0-9._]{1,30}$/.test(c),
+  whatsapp: c => /^\+?[0-9 ()\-]{8,20}$/.test(c),
+  email: c => /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(c)
+};
 
 // POST /api/stl (anyone) multipart form: file, name, via, contact, colour, qty, note, lang
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
@@ -24,7 +30,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const field = (k: string, max: number) => String(form.get(k) ?? '').trim().slice(0, max);
   const via = field('via', 12) as ReplyVia;
   const contact = field('contact', 120);
-  if (!VIA.includes(via) || contact.length < 2) return json({ error: 'Tell us where to send the price' }, 400);
+  if (!VIA.includes(via) || !CONTACT_OK[via](contact)) return json({ error: 'Tell us where to send the price' }, 400);
   const qty = Math.min(50, Math.max(1, Math.round(Number(form.get('qty')) || 1)));
 
   const id = newestFirstId();

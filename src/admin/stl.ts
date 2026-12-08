@@ -68,7 +68,7 @@ async function fillDetails(main: HTMLElement, id: string) {
     <div class="a-facts">
       <span>Colour<b>${esc(r.colour || '—')}</b></span><span>Quantity<b>${r.qty}</b></span><span>Reply on<b>${esc(viaName(r.via))}</b></span>
     </div>
-    <p class="a-contact">${esc(r.name || 'Customer')} · <a href="${contactHref(r)}" target="_blank" rel="noopener">${esc(r.contact)}</a> · ${langName(r.lang)}</p>
+    <p class="a-contact">${esc(r.name || 'Customer')} · <a href="${esc(contactHref(r))}" target="_blank" rel="noopener">${esc(r.contact)}</a> · ${langName(r.lang)}</p>
     ${r.note ? `<p class="a-note">“${esc(r.note)}”</p>` : ''}
     <div class="a-two">
       <a class="a-btn ghost" href="/api/stl/${encodeURIComponent(r.id)}/file" download>Download · ${kb}</a>
