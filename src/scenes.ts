@@ -26,7 +26,7 @@ const MODELS: Record<string, string[]> = {
 
 /**
  * Every page has its own set of scroll chapters (data-chapter="…").
- * Only those exhibits are built; the shop page only gets its 360° viewer.
+ * Only those exhibits are built; the product page only gets its 360° viewer.
  */
 export async function initScenes(_lenis: Lenis) {
   const canvas = $<HTMLCanvasElement>('#stage');
@@ -76,7 +76,7 @@ export async function initScenes(_lenis: Lenis) {
 
   // ── the shop's 360° viewer ──
   const vwCanvas = $<HTMLCanvasElement>('#viewer');
-  if (vwCanvas) { showroom = new Showroom(vwCanvas, font, photo); attachViewer(showroom); }
+  if (vwCanvas) { showroom = new Showroom(vwCanvas, font, photo); attachViewer(showroom, { photoFromFile }); }
 
   ScrollTrigger.refresh();
 }

@@ -7,7 +7,7 @@ const PARTIALS = resolve(root, 'partials');
 
 // Every page is a real HTML file → Cloudflare Pages serves /keychains/ from keychains/index.html.
 const PAGES = ['index.html', '404.html', 'keychains/index.html', 'lithophanes/index.html', 'coasters/index.html', 'bookmarks/index.html',
-  'fidget/index.html', 'custom-stl/index.html', 'shop/index.html', 'contact/index.html', 'admin/index.html'];
+  'fidget/index.html', 'custom-stl/index.html', 'shop/index.html', 'product/index.html', 'contact/index.html', 'admin/index.html'];
 
 /** `<!-- include:name -->` pastes partials/name.html, so header, footer and cart are written once for all pages. */
 function htmlIncludes(): Plugin {

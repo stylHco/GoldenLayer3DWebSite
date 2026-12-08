@@ -1,191 +1,261 @@
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { t, getLang, onLang, type Key } from '../i18n';
-import { type PriceList, type Product, type Category, CATEGORIES, money, loc, ICONS, isColourVariant, guessCategory } from '../pricing';
-import { addToCart, esc } from './cart';
+import { t, getLang, onLang } from '../i18n';
+import { money, loc, isColourVariant } from '../pricing';
+import { type Catalog, type Product, productsIn, photoOf, pictureHtml, productHref, tileColour, esc } from '../catalog';
+import { addToCart } from './cart';
 import { toast } from './toast';
 import { Sound } from './sound';
 import type { Showroom } from '../three/showroom';
 
 /**
- * The collection: category tabs → product cards (options, prices, add to cart),
- * next to a 360° viewer that shows whichever product you pick.
+ * /product/?id=… — photos, video and a 360° model on top; option, personalisation
+ * and a sticky "Add to cart" below. The 3D viewer arrives later (lazy-loaded) via attachViewer().
  */
-const chosen: Record<string, string> = {};
-const typed: Record<string, string> = {};
-let list: PriceList;
-let cat: Category = 'keychains';
-let selected = '';
-let viewer: Showroom | null = null;
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+const $$ = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const catOf = (p: Product) => p.category ?? guessCategory(p);
-const visibleProducts = (c: Category) => list.products.filter(p => catOf(p) === c && p.variants.some(v => v.visible));
-const modelOf = (p: Product) => p.model || ({ keychains: 'kc-cactus-happy', lithophanes: 'litho-frame', coasters: 'coaster-hex', bookmarks: 'bm-cat', fidget: 'fidget', stl: 'stl' } as const)[catOf(p)];
+/** built-in 3D models (see three/showroom.ts); used when the admin didn't pick one */
+const DEFAULT_MODEL: Record<string, string> = { keychains: 'kc-cactus-happy', lithophanes: 'litho-frame', coasters: 'coaster-hex', bookmarks: 'bm-cat', fidget: 'fidget', stl: 'stl' };
 
-export function initShop(prices: PriceList) {
-  list = prices;
-  // prices shown inside the scroll chapters (category pages)
-  document.querySelectorAll<HTMLElement>('.price-of').forEach(el => {
-    const p = list.products.find(x => x.id === el.dataset.product);
-    const v = p?.variants.find(x => x.id === el.dataset.variant && x.visible) ?? p?.variants.find(x => x.visible);
-    if (v) el.textContent = money(v.price, list.currency); else el.closest('.add-btn')?.remove();
+type View = { kind: 'image' | 'video' | '3d'; src?: string };
+let cat: Catalog;
+let p: Product | undefined;
+let variant = '';
+let views: View[] = [];
+let current = 0;
+let viewer: Showroom | null = null;
+let photoFromFile: ((f: File) => Promise<HTMLCanvasElement>) | null = null;
+
+const modelOf = (x: Product) => x.model || DEFAULT_MODEL[x.category];
+
+export function initProduct(c: Catalog) {
+  if (!$('#pdMedia')) return;
+  cat = c;
+  const id = new URLSearchParams(location.search).get('id') ?? '';
+  p = cat.products.find(x => x.id === id);
+  if (!p) { document.body.classList.add('pd-gone'); $('#pdMissing').hidden = false; return; }
+  variant = p.variants[0].id;
+
+  // views: uploaded photos/videos first, then the 360° model; a built-in render if there is no photo yet
+  const media = p.media.filter(m => m.type !== 'model');
+  views = media.map(m => ({ kind: m.type as 'image' | 'video', src: m.src }));
+  if (!views.some(v => v.kind === 'image')) { const s = photoOf(p); if (s) views.unshift({ kind: 'image', src: s }); }
+  if (modelOf(p) && document.createElement('canvas').getContext('webgl2')) views.push({ kind: '3d' });
+  // a personalised product starts on the 3D view, so the name / photo shows up as you type
+  if (views.length > 1 && (p.custom === 'text' || p.custom === 'photo') && views.some(v => v.kind === '3d')) current = views.findIndex(v => v.kind === '3d');
+
+  const back = $<HTMLAnchorElement>('#pdBack');
+  back.href = `${import.meta.env.BASE_URL}shop/?cat=${encodeURIComponent(p.category)}`;
+  if (document.referrer.includes('/shop/')) back.addEventListener('click', e => { e.preventDefault(); history.back(); });
+
+  $('#pdMedia').style.setProperty('--tile', tileColour(cat.categories.find(x => x.id === p!.category)?.tile ?? '#ECE5D6'));
+  document.addEventListener('gl:theme', () => $('#pdMedia').style.setProperty('--tile', tileColour(cat.categories.find(x => x.id === p!.category)?.tile ?? '#ECE5D6')));
+
+  renderSlides();
+  render();
+  onLang(render);
+  wireCustom();
+  wireSwipe();
+
+  $('#pdAdd').addEventListener('click', e => {
+    const input = $<HTMLInputElement>('#pdText');
+    if (p!.custom === 'text' && !input.value.trim()) {
+      toast(t('cart.needText')); input.focus();
+      if (!REDUCED) gsap.fromTo(input, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' });
+      return;
+    }
+    addToCart(p!.id, variant, p!.custom === 'text' ? input.value : '', e.currentTarget as HTMLElement);
   });
-  if (!$('#shopList')) return;           // the collection itself only lives on /shop/
 
-  const first = CATEGORIES.find(c => visibleProducts(c).length);
-  if (first) cat = first;
-  // /shop/?cat=coasters (the "See all designs" links on each category page) opens that tab
-  const q = new URLSearchParams(location.search), wanted = q.get('cat') as Category | null;
-  if (wanted && CATEGORIES.includes(wanted) && visibleProducts(wanted).length) cat = wanted;
-  if (q.get('product')) selected = q.get('product')!;
-  renderTabs();
-  renderCards(true);
-  onLang(() => { renderTabs(); renderCards(false); syncHud(); ScrollTrigger.refresh(); });
-
-  // viewer HUD: light switch + grayscale/colour switch for lithophanes, STL preview
+  // HUD on the 360° view: lithophane light + B&W/colour
   $('#vwLight').addEventListener('click', () => { if (!viewer) return; viewer.setLight(!viewer.lightOn); syncHud(); viewer.lightOn ? Sound.switchOn() : Sound.switchOff(); });
-  document.querySelectorAll<HTMLButtonElement>('[data-vw-colour]').forEach(b => b.addEventListener('click', () => {
-    const p = list.products.find(x => x.id === selected); if (!p) return;
+  $$<HTMLButtonElement>('[data-vw-colour]').forEach(b => b.addEventListener('click', () => {
     const want = b.dataset.vwColour === '1';
-    const v = p.variants.find(x => x.visible && isColourVariant(x) === want);
-    if (v) { chosen[p.id] = v.id; renderCards(false); select(p.id, false); Sound.tick(); }
+    const v = p!.variants.find(x => isColourVariant(x) === want);
+    if (v) { pick(v.id); Sound.tick(); }
   }));
 }
 
-export function attachViewer(v: Showroom) {
+/** called by scenes.ts once three.js has loaded */
+export function attachViewer(v: Showroom, helpers: { photoFromFile: (f: File) => Promise<HTMLCanvasElement> }) {
   viewer = v;
-  v.onInteract = () => $('.viewer').classList.add('touched');
-  if (selected) select(selected, false);
+  photoFromFile = helpers.photoFromFile;
+  v.onInteract = () => $('#pd3d').classList.add('touched');
+  syncViewer();
 }
 
-export function openCategory(c: Category, productId?: string) {
-  if (!CATEGORIES.includes(c)) return;
-  cat = c; renderTabs(); renderCards(true);
-  if (productId) select(productId, false);
+// ───────────────── rendering ─────────────────
+function render() {
+  if (!p) return;
+  const lang = getLang(), c = cat.categories.find(x => x.id === p!.category);
+  const name = loc(p.name, lang);
+  document.title = `${name} · GoldenLayer`;
+  $('#pdName').textContent = name;
+  $('#pdDesc').textContent = loc(p.desc, lang);
+  const extra = p.custom === 'text' ? t('pd.withName') : p.custom === 'photo' ? t('pd.withPhoto') : '';
+  $('#pdEyebrow').textContent = [c ? loc(c.name, lang) : '', extra].filter(Boolean).join(' · ');
+
+  // options (hidden when there is only one)
+  $('#pdOptionsWrap').hidden = p.variants.length < 2;
+  $('#pdOptions').innerHTML = p.variants.map(v => `<button class="pd-opt ${v.id === variant ? 'on' : ''}" role="radio" aria-checked="${v.id === variant}" data-v="${esc(v.id)}">
+      <span class="pd-radio" aria-hidden="true"></span>
+      <span class="pd-opt-text"><b>${esc(loc(v.label, lang))}</b><span>${money(v.price, cat.currency)}</span></span>
+    </button>`).join('');
+  $$<HTMLButtonElement>('.pd-opt').forEach(b => b.addEventListener('click', () => { pick(b.dataset.v!); Sound.tick(); }));
+  // step numbers: when there are no options, personalising is step 1
+  $('#pdCustom .pd-step-title span').textContent = p.variants.length < 2 ? '1' : '2';
+
+  // personalisation
+  $('#pdCustom').hidden = p.custom === 'none';
+  $('#pdTextWrap').hidden = p.custom !== 'text';
+  $('#pdPhotoWrap').hidden = p.custom !== 'photo';
+  $('#pdFileWrap').hidden = p.custom !== 'file';
+  $('#pdCustomTitle').textContent = t(p.custom === 'text' ? 'pd.addName' : p.custom === 'photo' ? 'pd.addPhoto' : 'pd.addFile');
+  $<HTMLAnchorElement>('#pdFileWrap').href = `${import.meta.env.BASE_URL}custom-stl/`;
+
+  // link into the category's 3D page
+  const story = $<HTMLAnchorElement>('#pdStory');
+  story.hidden = !c?.story;
+  if (c?.story) story.href = `${import.meta.env.BASE_URL}${c.story.replace(/^\//, '')}`;
+
+  // more from the same category
+  const more = productsIn(cat, p.category).filter(x => x.id !== p!.id).slice(0, 8);
+  $('#pdMoreWrap').hidden = !more.length;
+  $('#pdMore').innerHTML = more.map(x => `<a class="pd-more-card" href="${productHref(x)}" style="--tile:${tileColour(c?.tile ?? '#ECE5D6')}">
+      <span class="pd-more-pic">${pictureHtml(x)}</span><b>${esc(loc(x.name, lang))}</b><span>${money(Math.min(...x.variants.map(v => v.price)), cat.currency)}</span></a>`).join('');
+
+  renderViews();
+  syncBuy(false);
 }
 
-function renderTabs() {
-  const host = $('#catTabs');
-  host.innerHTML = CATEGORIES.filter(c => visibleProducts(c).length).map(c =>
-    `<button role="tab" class="cat-tab ${c === cat ? 'on' : ''}" data-cat="${c}" aria-selected="${c === cat}">
-      <span class="ct-icon">${ICONS[visibleProducts(c)[0]?.icon] ?? ''}</span><span>${t(('nav.' + c) as Key)}</span><small class="mono">${visibleProducts(c).length}</small></button>`).join('') + '<span class="cat-ink" aria-hidden="true"></span>';
-  host.querySelectorAll<HTMLButtonElement>('.cat-tab').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.cat === cat) return;
-    cat = b.dataset.cat as Category; Sound.click();
-    host.querySelectorAll('.cat-tab').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', String(x === b)); });
-    moveInk(); renderCards(true);
-  }));
-  requestAnimationFrame(moveInk);
-}
-function moveInk() {
-  const on = $('#catTabs .cat-tab.on'), ink = $('#catTabs .cat-ink');
-  if (!on || !ink) return;
-  gsap.to(ink, { x: on.offsetLeft, width: on.offsetWidth, duration: .6, ease: 'expo.out' });
-  on.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+function pick(id: string) {
+  variant = id;
+  $$('.pd-opt').forEach(b => { const on = b.dataset.v === id; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+  const btn = $(`.pd-opt[data-v="${CSS.escape(id)}"]`);
+  if (btn && !REDUCED) gsap.fromTo(btn, { scale: .96 }, { scale: 1, duration: .4, ease: 'back.out(3)' });
+  syncBuy(true);
+  syncViewer();
 }
 
-function renderCards(animate: boolean) {
-  const lang = getLang(), cur = list.currency, grid = $('#shopList');
-  const items = visibleProducts(cat);
-  if (!items.some(p => p.id === selected)) selected = items[0]?.id ?? '';
-  grid.innerHTML = items.map(p => {
-    const vis = p.variants.filter(v => v.visible);
-    if (!vis.some(v => v.id === chosen[p.id])) chosen[p.id] = vis[0].id;
-    const from = Math.min(...vis.map(v => v.price));
-    const extra = p.custom === 'text' ? `<label class="pc-custom"><input placeholder="${t('pr.textPh')}" maxlength="${catOf(p) === 'coasters' ? 6 : 10}" value="${esc(typed[p.id] ?? '')}" aria-label="${t('pr.text_custom')}" /></label>`
-      : p.custom === 'photo' ? `<span class="pc-note">📷 ${t('pr.photo')}</span>`
-      : p.custom === 'file' ? `<label class="pc-file btn ghost"><input type="file" accept=".stl,model/stl" hidden /><span>⬆ ${t('shop.stlPick')}</span></label><span class="pc-note">✉ ${t('shop.stlNote')}</span><span class="pc-stl mono" hidden></span>` : '';
-    return `<article class="price-card ${p.id === selected ? 'sel' : ''}" data-id="${p.id}" tabindex="0">
-      <div class="pc-top"><div class="pc-icon">${ICONS[p.icon] ?? ''}</div><span class="pc-from mono">${t('pr.from')} ${money(from, cur)}</span></div>
-      <h3>${esc(loc(p.name, lang))}</h3>
-      <p>${esc(loc(p.desc, lang))}</p>
-      <div class="pc-variants">${vis.map(v => `<button class="pc-variant ${v.id === chosen[p.id] ? 'on' : ''}" data-v="${v.id}"><span>${esc(loc(v.label, lang))}</span><b class="count-price" data-to="${v.price}">${money(animate ? 0 : v.price, cur)}</b></button>`).join('')}</div>
-      ${extra}
-      <button class="btn gold pc-add"><span>${t('cart.add')}</span></button>
-    </article>`;
-  }).join('');
+function syncBuy(animate: boolean) {
+  const v = p!.variants.find(x => x.id === variant)!;
+  $('#pdBuyLabel').textContent = p!.variants.length > 1 ? loc(v.label, getLang()) : loc(p!.name, getLang());
+  const el = $('#pdBuyPrice');
+  if (!animate || REDUCED) { el.textContent = money(v.price, cat.currency); return; }
+  const from = Number(el.dataset.v ?? v.price), o = { n: from };
+  gsap.to(o, { n: v.price, duration: .5, ease: 'power2.out', onUpdate: () => { el.textContent = money(Math.round(o.n * 100) / 100, cat.currency); } });
+  el.dataset.v = String(v.price);
+}
 
-  grid.querySelectorAll<HTMLElement>('.price-card').forEach(card => {
-    const id = card.dataset.id!, p = list.products.find(x => x.id === id)!;
-    card.addEventListener('click', e => { if (!(e.target as HTMLElement).closest('input, .pc-add, label')) select(id, true); });
-    card.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === card) select(id, true); });
-    card.querySelectorAll<HTMLButtonElement>('.pc-variant').forEach(b => b.addEventListener('click', () => {
-      chosen[id] = b.dataset.v!; Sound.tick();
-      card.querySelectorAll('.pc-variant').forEach(x => x.classList.toggle('on', x === b));
-      gsap.fromTo(b, { scale: .96 }, { scale: 1, duration: .4, ease: 'back.out(3)' });
-      select(id, false);
-    }));
-    const input = card.querySelector<HTMLInputElement>('.pc-custom input');
-    input?.addEventListener('focus', () => select(id, false));
-    let timer = 0;
-    input?.addEventListener('input', () => {
-      typed[id] = input.value; clearTimeout(timer);
-      timer = window.setTimeout(() => { if (selected === id) { viewer?.setText(input.value.toUpperCase()); Sound.tick(); } }, 140);
-    });
-    const file = card.querySelector<HTMLInputElement>('.pc-file input');
-    file?.addEventListener('change', async () => {
-      const f = file.files?.[0]; if (!f || !viewer) return;
-      select(id, false);
-      try {
-        const info = await viewer.loadStl(f);
-        const out = card.querySelector<HTMLElement>('.pc-stl')!;
-        out.hidden = false; out.textContent = `${f.name} · ${info.x.toFixed(0)} × ${info.y.toFixed(0)} × ${info.z.toFixed(0)} mm`;
-        Sound.pop();
-      } catch { toast(t('stl.bad')); }
-    });
-    card.querySelector<HTMLButtonElement>('.pc-add')!.addEventListener('click', e => {
-      if (p.custom === 'text' && !input?.value.trim()) { toast(t('cart.needText')); input?.focus(); gsap.fromTo(input!, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1, .3)' }); return; }
-      addToCart(id, chosen[id], input?.value ?? '', e.currentTarget as HTMLElement);
-    });
-    // light follows the pointer + soft 3D tilt
-    card.addEventListener('pointermove', e => {
-      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      card.style.setProperty('--mx', `${x * 100}%`); card.style.setProperty('--my', `${y * 100}%`);
-      gsap.to(card, { rotateY: (x - .5) * 6, rotateX: -(y - .5) * 6, transformPerspective: 900, duration: .4 });
-    });
-    card.addEventListener('pointerleave', () => gsap.to(card, { rotateX: 0, rotateY: 0, duration: .8, ease: 'elastic.out(1, .5)' }));
+// ── media: slides (photo/video) + the 3D view, switched by the pills or by swiping ──
+function renderSlides() {
+  $('#pdSlides').innerHTML = views.map((v, i) => v.kind === 'image'
+    ? `<figure class="pd-slide" data-i="${i}"><img src="${esc(v.src!)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} /></figure>`
+    : v.kind === 'video'
+      ? `<figure class="pd-slide" data-i="${i}">${/^https:\/\//.test(v.src!) && !/\.(mp4|webm|mov)(\?|$)/i.test(v.src!)
+          ? `<a class="pd-video-link" href="${esc(v.src!)}" target="_blank" rel="noopener"><span>▶</span>${t('pd.watch')}</a>`
+          : `<video src="${esc(v.src!)}" playsinline muted loop preload="metadata" controls></video>`}</figure>`
+      : '').join('');
+  show(current, false);
+}
+
+function renderViews() {
+  const label = (v: View) => t(v.kind === '3d' ? 'pd.v360' : v.kind === 'video' ? 'pd.vVideo' : 'pd.vPhoto');
+  // one pill per kind: photo (first photo) · video · 360°
+  const seen = new Set<string>();
+  const pills = views.map((v, i) => ({ v, i })).filter(({ v }) => !seen.has(v.kind) && seen.add(v.kind));
+  $('#pdViews').hidden = pills.length < 2;
+  $('#pdViews').innerHTML = pills.map(({ v, i }) => `<button role="tab" data-i="${i}" data-kind="${v.kind}" aria-selected="false">${label(v)}</button>`).join('');
+  $$<HTMLButtonElement>('#pdViews button').forEach(b => b.addEventListener('click', () => { show(Number(b.dataset.i), true); Sound.click(); }));
+  const photos = views.filter(v => v.kind !== '3d').length;
+  $('#pdDots').innerHTML = photos > 1 ? views.map((v, i) => v.kind === '3d' ? '' : `<i data-i="${i}"></i>`).join('') : '';
+  markViews();
+}
+
+function markViews() {
+  const kind = views[current]?.kind;
+  $$('#pdViews button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.kind === kind)));
+  $$('#pdDots i').forEach(d => d.classList.toggle('on', Number(d.dataset.i) === current));
+}
+
+function show(i: number, animate: boolean) {
+  if (!views[i]) return;
+  const prev = current;
+  current = i;
+  const is3d = views[i].kind === '3d';
+  $('#pd3d').hidden = !is3d;
+  $$('.pd-slide').forEach(s => {
+    const on = Number(s.dataset.i) === i;
+    s.classList.toggle('on', on);
+    const vid = s.querySelector('video');
+    if (vid) on ? vid.play().catch(() => { /* needs a tap */ }) : vid.pause();
   });
-
-  if (animate) {
-    gsap.fromTo(grid.querySelectorAll('.price-card'), { y: 60, opacity: 0, rotateX: -14, transformPerspective: 900 },
-      { y: 0, opacity: 1, rotateX: 0, duration: .9, stagger: .08, ease: 'expo.out', onStart: countUp });
+  if (animate && !REDUCED) {
+    const dir = i >= prev ? 1 : -1;
+    gsap.fromTo(is3d ? '#pd3d' : `.pd-slide[data-i="${i}"]`, { x: 40 * dir, opacity: 0, scale: .96 }, { x: 0, opacity: 1, scale: 1, duration: .5, ease: 'expo.out', clearProps: 'transform,opacity' });
   }
-  select(selected, false);
+  markViews();
+  if (is3d) syncViewer();
 }
 
-function countUp() {
-  document.querySelectorAll<HTMLElement>('#shopList .count-price').forEach((el, i) => {
-    const o = { v: 0 }, to = Number(el.dataset.to);
-    gsap.to(o, { v: to, duration: 1.2, delay: .2 + i * .04, ease: 'power3.out', onUpdate: () => { el.textContent = money(Math.round(o.v * 100) / 100, list.currency); }, onComplete: () => { el.textContent = money(to, list.currency); } });
+function wireSwipe() {
+  const stage = $('#pdStage');
+  let x0 = 0, y0 = 0, on = false;
+  stage.addEventListener('pointerdown', e => { if (views[current]?.kind === '3d') return; on = true; x0 = e.clientX; y0 = e.clientY; });
+  stage.addEventListener('pointerup', e => {
+    if (!on) return; on = false;
+    const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+      const next = Math.max(0, Math.min(views.length - 1, current + (dx < 0 ? 1 : -1)));
+      if (next !== current) { show(next, true); Sound.tick(); }
+    }
   });
 }
 
-function select(id: string, sound: boolean) {
-  const p = list.products.find(x => x.id === id); if (!p) return;
-  const changed = id !== selected;
-  selected = id;
-  document.querySelectorAll('#shopList .price-card').forEach(c => c.classList.toggle('sel', (c as HTMLElement).dataset.id === id));
-  if (sound && changed) Sound.tick();
-  $('#vwName').textContent = loc(p.name, getLang());
-  if (viewer) {
-    const v = p.variants.find(x => x.id === chosen[id]);
-    if (catOf(p) === 'fidget') viewer.setPack(Number(v?.id.match(/\d+/)?.[0] ?? 2));
-    viewer.show(modelOf(p));
-    if (viewer.hasText && typed[id]) viewer.setText(typed[id].toUpperCase());
-    viewer.setColour(isColourVariant(v));
-  }
+// ── 3D viewer + personalisation ──
+function syncViewer() {
+  if (!viewer || !p) return;
+  const v = p.variants.find(x => x.id === variant);
+  if (p.category === 'fidget') viewer.setPack(Number(v?.id.match(/\d+/)?.[0] ?? 2));
+  viewer.show(modelOf(p));
+  const text = $<HTMLInputElement>('#pdText').value;
+  if (viewer.hasText && text) viewer.setText(text.toUpperCase());
+  viewer.setColour(isColourVariant(v));
   syncHud();
 }
 
 function syncHud() {
-  const p = list?.products.find(x => x.id === selected);
-  const litho = !!p && catOf(p) === 'lithophanes';
-  const hasBoth = !!p && p.variants.some(v => v.visible && isColourVariant(v)) && p.variants.some(v => v.visible && !isColourVariant(v));
+  if (!p) return;
+  const litho = p.category === 'lithophanes' || /^litho/.test(modelOf(p) ?? '');
+  const hasBoth = p.variants.some(isColourVariant) && p.variants.some(v => !isColourVariant(v));
   $('#vwLitho').hidden = !litho;
   $('#vwModes').hidden = !(litho && hasBoth);
-  const colour = isColourVariant(p?.variants.find(x => x.id === chosen[p.id]));
-  document.querySelectorAll<HTMLElement>('[data-vw-colour]').forEach(b => b.classList.toggle('on', (b.dataset.vwColour === '1') === colour));
+  const colour = isColourVariant(p.variants.find(x => x.id === variant));
+  $$('[data-vw-colour]').forEach(b => b.classList.toggle('on', (b.dataset.vwColour === '1') === colour));
   $('#vwLight').setAttribute('aria-pressed', String(viewer?.lightOn ?? true));
-  if (p) $('#vwName').textContent = loc(p.name, getLang());
 }
+
+function wireCustom() {
+  const input = $<HTMLInputElement>('#pdText');
+  let timer = 0;
+  input.addEventListener('input', () => {
+    input.value = input.value.toUpperCase().slice(0, 10);
+    clearTimeout(timer);
+    timer = window.setTimeout(() => { viewer?.setText(input.value || '?'); Sound.tick(); }, 140);
+  });
+  input.addEventListener('focus', () => { const i = views.findIndex(v => v.kind === '3d'); if (i >= 0 && current !== i) show(i, true); });
+
+  $<HTMLInputElement>('#pdPhoto').addEventListener('change', async e => {
+    const f = (e.target as HTMLInputElement).files?.[0];
+    if (!f) return;
+    const i = views.findIndex(v => v.kind === '3d');
+    if (i >= 0) show(i, true);
+    try {
+      if (!photoFromFile || !viewer) throw new Error('3D not ready');
+      viewer.setPhoto(await photoFromFile(f));
+      toast(t('litho.photoOk')); Sound.pop();
+    } catch { toast(t('pd.photoLater')); }
+  });
+}
+

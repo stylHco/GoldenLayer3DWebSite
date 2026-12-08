@@ -8,6 +8,7 @@ import { instagramUrl, instagramLabel } from './config';
 import { initCart, addToCart } from './ui/cart';
 import { initShop } from './ui/shop';
 import { initHome } from './ui/home';
+import { initProduct } from './ui/product';
 import { Sound } from './ui/sound';
 import { toast } from './ui/toast';
 
@@ -190,6 +191,7 @@ pricesP.then(list => {
   initCart(list);
   initShop(list);
   initHome(list);
+  initProduct(list);
 });
 
 $$<HTMLButtonElement>('.add-btn').forEach(b => b.addEventListener('click', async () => {

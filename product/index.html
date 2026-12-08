@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>GoldenLayer</title>
+  <meta name="description" content="A GoldenLayer piece: photos, a 360° view, options and prices. Printed to order in Cyprus." />
+  <!-- include:head -->
+</head>
+<body data-page="product">
+  <!-- include:top -->
+
+  <main id="top" class="pd">
+    <!-- ═════════ media: photos · 360° · video ═════════ -->
+    <section class="pd-media" id="pdMedia">
+      <a class="pd-back" href="/shop/" id="pdBack" aria-label="Back to the shop" data-i18n-aria="pd.back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <div class="pd-stage" id="pdStage">
+        <div class="pd-slides" id="pdSlides"></div>
+        <div class="pd-3d" id="pd3d" hidden>
+          <canvas id="viewer" aria-label="3D view — drag to rotate" data-i18n-aria="pd.3dLabel"></canvas>
+          <div class="vw-hint"><span class="dh-hand">↻</span> <span data-i18n="drag.hint">Drag to spin 360°</span></div>
+          <div class="vw-hud" id="vwLitho" hidden>
+            <div class="seg seg-mode" id="vwModes"><button data-vw-colour="0" data-i18n="litho.gray">B&amp;W</button><button data-vw-colour="1" data-i18n="litho.colour">Colour</button></div>
+            <button class="dock-btn light-toggle" id="vwLight" aria-pressed="true"><span class="bulb"></span><span data-i18n="litho.light">Light</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="pd-views" id="pdViews" role="tablist" aria-label="Views"></div>
+      <div class="pd-dots" id="pdDots" aria-hidden="true"></div>
+    </section>
+
+    <!-- ═════════ about ═════════ -->
+    <section class="pd-info">
+      <span class="pd-eyebrow" id="pdEyebrow"></span>
+      <h1 class="pd-name" id="pdName"></h1>
+      <p class="pd-desc" id="pdDesc"></p>
+    </section>
+
+    <!-- ═════════ 1 · option ═════════ -->
+    <section class="pd-step" id="pdOptionsWrap">
+      <b class="pd-step-title"><span>1</span> <span data-i18n="pd.pick">Pick an option</span></b>
+      <div class="pd-options" id="pdOptions" role="radiogroup"></div>
+    </section>
+
+    <!-- ═════════ 2 · personalise ═════════ -->
+    <section class="pd-step" id="pdCustom" hidden>
+      <b class="pd-step-title"><span>2</span> <span id="pdCustomTitle"></span></b>
+      <label class="b-field" id="pdTextWrap" hidden><span data-i18n="home.nameLabel">Name (up to 10 letters)</span>
+        <input id="pdText" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+      </label>
+      <label class="pd-photo" id="pdPhotoWrap" hidden>
+        <input type="file" accept="image/*" id="pdPhoto" />
+        <span class="pd-photo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg></span>
+        <span><b data-i18n="pd.photoPick">Choose a photo</b><span data-i18n="pd.photoNote">See a preview right here. You send us the photo after ordering.</span></span>
+      </label>
+      <a class="pd-photo" id="pdFileWrap" href="/custom-stl/" hidden>
+        <span class="pd-photo-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></span>
+        <span><b data-i18n="pd.filePick">Send us your file</b><span data-i18n="pd.fileNote">Upload your STL and we reply with a price.</span></span>
+      </a>
+    </section>
+
+    <!-- ═════════ facts ═════════ -->
+    <section class="pd-facts">
+      <div><b data-i18n="pd.madeT">Made for you</b><span data-i18n="pd.madeD">Printed to order in Cyprus</span></div>
+      <div><b data-i18n="pd.matT">PLA plastic</b><span data-i18n="pd.matD">Plant-based. Keep away from hot cars.</span></div>
+    </section>
+    <a class="pd-story" id="pdStory" href="/keychains/" hidden><span data-i18n="pd.story">How it's made — see it come apart in 3D</span> <span aria-hidden="true">→</span></a>
+
+    <!-- ═════════ more from the category ═════════ -->
+    <section class="pd-more" id="pdMoreWrap" hidden>
+      <h2 class="b-h2" data-i18n="pd.more">You may also like</h2>
+      <div class="b-rail" id="pdMore"></div>
+    </section>
+
+    <!-- sticky add to cart -->
+    <div class="pd-buy" id="pdBuy">
+      <div class="pd-buy-sum"><span id="pdBuyLabel"></span><b id="pdBuyPrice"></b></div>
+      <button class="btn gold pd-buy-btn" id="pdAdd"><span data-i18n="cart.add">Add to cart</span></button>
+    </div>
+
+    <div class="pd-missing" id="pdMissing" hidden>
+      <h1 class="b-title" data-i18n="pd.goneT">This piece is resting.</h1>
+      <p data-i18n="pd.goneD">It isn't in the shop right now — have a look at the rest of the collection.</p>
+      <a class="btn ink" href="/shop/" data-i18n="cart.emptyCta">Browse the collection</a>
+    </div>
+  </main>
+
+  <!-- include:bottom -->
+</body>
+</html>
